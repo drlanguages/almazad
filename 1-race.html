@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1523">
+<title>The Race · DR. LANGUAGES</title>
+<style>:root{
+  --navy:#0b1523; --navy2:#132339; --navy3:#1a2d47;
+  --gold:#d8a94b; --gold2:#f2ce85; --cream:#f5ecdc; --muted:#93a7bf;
+  --green:#43c08a; --red:#e2685c; --line:rgba(216,169,75,.28);
+  --a:#e8b04b; --b:#4ec9c0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--navy);color:var(--cream);
+  font-family:"Segoe UI",Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
+#app{max-width:1180px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;flex:0 0 auto;border-bottom:1px solid rgba(255,255,255,.06)}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.6px;font-size:15px;white-space:nowrap}
+.brand span{color:var(--muted);font-weight:600;letter-spacing:.4px;margin-left:8px;font-size:12.5px}
+@media (max-width:430px){.brand{font-size:13px}.brand span{font-size:10.5px;margin-left:6px}
+  .icon-btn{padding:6px 9px;font-size:12.5px}}
+.bar-right{display:flex;gap:8px;align-items:center}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--cream);border-radius:10px;
+  padding:7px 11px;font-size:13.5px;font-family:inherit;cursor:pointer;font-weight:600;white-space:nowrap}
+.icon-btn:active{background:var(--navy3)}
+.icon-btn.off{opacity:.45}
+.screen{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 16px}
+h1{font-size:clamp(26px,3.6vw,34px);margin:0 0 4px;color:var(--gold);font-weight:800;line-height:1.05;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 10px;line-height:1.4;max-width:760px}
+.label{font-size:11.5px;color:var(--gold);letter-spacing:.9px;margin:12px 0 6px;font-weight:800;text-transform:uppercase}
+.grid-lv{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.opt-lv{background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);border-radius:11px;padding:9px 4px;
+  color:var(--cream);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+.opt-lv.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,169,75,.18),rgba(216,169,75,.05));color:var(--gold2)}
+.opt-lv:disabled{opacity:.32;cursor:default}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.file{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);border-radius:11px;padding:9px 11px;
+  color:var(--cream);font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;font-weight:600}
+.file.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,169,75,.18),rgba(216,169,75,.05))}
+.file .cnt{font-size:11.5px;color:var(--muted);font-weight:600}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names input{background:var(--navy2);border:1.5px solid rgba(255,255,255,.1);border-radius:11px;
+  padding:9px 11px;color:var(--cream);font-family:inherit;font-size:15px;font-weight:700;width:100%}
+.names input:focus{outline:none;border-color:var(--gold)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:96px;background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);
+  border-radius:11px;padding:8px;color:var(--cream);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.seg button.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,169,75,.18),rgba(216,169,75,.05));color:var(--gold2)}
+.seg button small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.start{width:100%;margin:14px 0 4px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a08;
+  border:none;border-radius:13px;padding:13px;font-size:17px;font-weight:800;letter-spacing:.6px;cursor:pointer;font-family:inherit}
+.start:active{filter:brightness(.95)}
+.hint{color:var(--muted);font-size:11.5px;line-height:1.45;margin:6px 0 0}
+
+/* ---------- race ---------- */
+#stage{position:relative;flex:1 1 auto;min-height:150px;background:#08111c;overflow:hidden}
+#cv{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none}
+.snd{position:absolute;top:8px;right:10px;font-size:18px;opacity:.5;transition:opacity .12s,transform .12s}
+.snd.on{opacity:1;transform:scale(1.18)}
+#card{flex:0 0 auto;padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.08);background:#0d1a2b}
+.turn{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;margin-bottom:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--a)}
+.turn.b .dot{background:var(--b)}
+.turn .kind{margin-left:auto;color:var(--muted);font-weight:700;letter-spacing:.4px;text-transform:none;font-size:12px}
+.qtext{font-size:clamp(17px,2.6vw,23px);font-weight:700;line-height:1.35;margin:0 0 11px;color:var(--cream)}
+.qtext .gap{color:var(--gold2);letter-spacing:1px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opts button{background:var(--navy2);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 13px;
+  color:var(--cream);font-family:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3;
+  display:flex;gap:9px;align-items:flex-start;min-height:52px}
+.opts button .k{color:var(--gold);font-weight:800;font-size:13px;margin-top:2px;min-width:12px}
+.opts button.ok{border-color:var(--green);background:rgba(67,192,138,.16)}
+.opts button.no{border-color:var(--red);background:rgba(226,104,92,.14)}
+.opts button:disabled{cursor:default;opacity:.9}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judge button{border-radius:13px;padding:15px 10px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;border:1.5px solid}
+.judge .yes{background:rgba(67,192,138,.14);border-color:var(--green);color:#a8f0cf}
+.judge .no{background:rgba(226,104,92,.12);border-color:var(--red);color:#f6b6b0}
+.flash{position:absolute;left:50%;top:8%;transform:translate(-50%,-50%);font-size:clamp(24px,4.6vw,40px);font-weight:900;
+  letter-spacing:2px;opacity:0;pointer-events:none;text-shadow:0 6px 26px rgba(0,0,0,.6)}
+.flash.show{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-64%) scale(1)}}
+
+/* ---------- end ---------- */
+#end .wrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;position:relative}
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win-name{font-size:clamp(30px,8vw,58px);font-weight:900;color:var(--gold);margin:0;letter-spacing:1px;line-height:1.05;text-shadow:0 8px 30px rgba(216,169,75,.25)}
+.win-sub{color:var(--muted);font-size:15px;margin:8px 0 18px}
+.stats{display:flex;gap:10px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.stat{background:var(--navy2);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 18px;min-width:120px}
+.stat .n{font-size:26px;font-weight:900;color:var(--cream)}
+.stat .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.actions button{background:var(--navy2);border:1.5px solid var(--line);color:var(--cream);border-radius:13px;
+  padding:14px 22px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.actions .primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a08;border:none}
+
+@media (min-width:860px){
+  .opts{grid-template-columns:repeat(4,1fr)}
+  .qtext{font-size:clamp(18px,1.9vw,24px)}
+  .scroll{padding:18px 22px 26px}
+  h1{font-size:40px}
+}
+@media (max-width:420px){
+  .opts{grid-template-columns:1fr}
+  .opts button{min-height:48px;font-size:15px;padding:11px 12px}
+  .qtext{font-size:16.5px}
+  .grid-lv{grid-template-columns:repeat(3,1fr)}
+  #card{padding:8px 11px 11px}
+}
+@media (max-height:700px){
+  #stage{min-height:130px}
+  .qtext{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <div class="brand">DR. LANGUAGES<span>THE RACE</span></div>
+    <div class="bar-right">
+      <button class="icon-btn" id="soundBtn">Sound on</button>
+      <button class="icon-btn" id="homeBtn">Home</button>
+    </div>
+  </div>
+
+  <div class="screen" id="home" style="display:none">
+    <div class="scroll">
+      <h1>THE RACE</h1>
+      <p class="sub">Two teams, one track. Answer correctly and your runner sprints forward and jumps the hurdles. A wrong answer costs ground. First runner to the finish line wins.</p>
+      <div class="label">Level</div>
+      <div class="grid-lv" id="levels"></div>
+      <div class="label">Conversation file</div>
+      <div class="files" id="files"></div>
+      <div class="label">Teams</div>
+      <div class="names"><input id="nameA" maxlength="16" value="Team A" aria-label="Team A name"><input id="nameB" maxlength="16" value="Team B" aria-label="Team B name"></div>
+      <div class="label">Answer style</div>
+      <div class="seg" id="modes">
+        <button data-mode="choose">Choose the answer<small>tap one of four options</small></button>
+        <button data-mode="teacher">Teacher decides<small>students answer aloud</small></button>
+      </div>
+      <div class="label">Track length</div>
+      <div class="seg" id="lens">
+        <button data-steps="4">Sprint<small>4 correct answers</small></button>
+        <button data-steps="6">Race<small>6 correct answers</small></button>
+        <button data-steps="8">Long race<small>8 correct answers</small></button>
+      </div>
+      <button class="start" id="startBtn">START THE RACE</button>
+      <p class="hint">Works offline in any modern browser. Keys 1-4 pick an answer; in Teacher mode press C for correct and X for wrong. Sound starts after the first tap.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="race" style="display:none">
+    <div id="stage"><canvas id="cv"></canvas><div id="hud"><span class="snd" id="snd">&#128266;</span></div></div>
+    <div id="card"></div>
+  </div>
+
+  <div class="screen" id="end" style="display:none">
+    <div class="wrap">
+      <canvas id="conf"></canvas>
+      <h1 class="win-name" id="winName">TEAM A WINS!</h1>
+      <p class="win-sub" id="winSub"></p>
+      <div class="stats"><div class="stat" id="statA"></div><div class="stat" id="statB"></div><div class="stat" id="statW"></div></div>
+      <div class="actions"><button class="primary" id="againBtn">Race again</button><button id="homeBtn2">Change level</button></div>
+    </div>
+  </div>
+</div>
+<script id="DATA" type="application/json">[{"level":"B1","id":"money","title":"Money & Consumer Awareness","q":[{"k":"cloze","p":"Shopping online helps me _____.","a":"save money","o":["within two minutes","public transport","save money","career opportunities"]},{"k":"cloze","p":"Online shopping helps you _____.","a":"get a good deal","o":["less expensive than","leather","get a good deal","I'm not sure whether"]},{"k":"cloze","p":"Small monthly amounts help you _____.","a":"build savings","o":["furniture section","build savings","without a doubt","never mind"]},{"k":"cloze","p":"A budgeting app helps you _____.","a":"stay within budget","o":["stay within budget","get off","career opportunities","rough"]},{"k":"cloze","p":"It's easy to _____ with a credit card.","a":"spend too much","o":["spend too much","taking notes","rough","software company"]},{"k":"cloze","p":"It's easy to _____ during sales.","a":"go over budget","o":["go over budget","deadline","within two minutes","I know what you're thinking"]},{"k":"cloze","p":"You should _____ before you spend.","a":"set priorities","o":["furniture section","set priorities","software company","deadline"]},{"k":"cloze","p":"I always _____ expensive things.","a":"think twice before buying","o":["get off","careless mistakes","narrow","think twice before buying"]},{"k":"cloze","p":"It's hard to _____ when everything is on sale.","a":"resist temptation","o":["resist temptation","more space","talkative","parking space"]},{"k":"cloze","p":"It's important to _____.","a":"stick to a budget","o":["stick to a budget","without a doubt","experience","never mind"]},{"k":"cloze","p":"We should _____.","a":"cut down on spending","o":["improve my skills","leather","experience","cut down on spending"]}]},{"level":"B1","id":"sports","title":"Sports","q":[{"k":"cloze","p":"Swimming helps me _____.","a":"stay in shape","o":["stay in shape","career opportunities","across the street from","taking notes"]},{"k":"cloze","p":"I _____ three times a week.","a":"work out","o":["career opportunities","work out","in great shape","higher salary"]},{"k":"cloze","p":"He forgot to _____ before the match.","a":"warm up","o":["warm up","work-life balance","software company","without a doubt"]},{"k":"cloze","p":"Regular exercise helps me _____ all day.","a":"feel energetic","o":["missed my bus","feel energetic","more space","get off"]},{"k":"cloze","p":"Going to the gym helps me _____.","a":"build muscle","o":["leather","look around","build muscle","public transport"]},{"k":"cloze","p":"They warm up on the _____ before the match.","a":"pitch","o":["pitch","talkative","never mind","narrow"]},{"k":"cloze","p":"You should always respect your _____.","a":"opponent","o":["never mind","software company","opponent","impatient"]},{"k":"cloze","p":"Our school team won the _____ship.","a":"champion","o":["deadline","software company","champion","job interview"]},{"k":"cloze","p":"It was a great _____.","a":"race","o":["furniture section","careless mistakes","race","talkative"]},{"k":"cloze","p":"It's good to be _____, but players must stay friendly.","a":"competitive","o":["experience","competitive","impatient","narrow"]},{"k":"cloze","p":"He is very _____ and positive.","a":"energetic","o":["impatient","furniture section","energetic","rough"]}]},{"level":"B1","id":"chal","title":"Challenges & Achievements","q":[{"k":"cloze","p":"I am ready to _____.","a":"face a challenge","o":["face a challenge","I'm not sure whether","in great shape","rough"]},{"k":"cloze","p":"I practiced every day to _____ with the new sounds.","a":"overcome a difficulty","o":["parking space","narrow","colleague","overcome a difficulty"]},{"k":"cloze","p":"I usually _____ and work hard to achieve it.","a":"set a goal","o":["set a goal","get off","I'm not sure whether","rough"]},{"k":"cloze","p":"I will _____ to read more books.","a":"make an effort","o":["less expensive than","make an effort","parking space","ticket machine"]},{"k":"cloze","p":"I want to _____ when I talk to people.","a":"build confidence","o":["experience","look around","build confidence","work-life balance"]},{"k":"cloze","p":"Just study hard and _____.","a":"do your best","o":["colleague","missed my bus","do your best","without a doubt"]},{"k":"cloze","p":"You worked hard, so _____.","a":"be proud of yourself","o":["talkative","traditional","job interview","be proud of yourself"]},{"k":"cloze","p":"I needed to _____ in this field.","a":"gain experience","o":["more space","gain experience","taking notes","ticket machine"]},{"k":"cloze","p":"I want to _____ that will help me find a better job.","a":"develop a skill","o":["rough","develop a skill","deadline","work-life balance"]},{"k":"cloze","p":"I practiced a lot to _____ in front of audiences.","a":"gain confidence","o":["gain confidence","stuck in traffic","deadline","career opportunities"]},{"k":"cloze","p":"I learned how to _____ by trying again.","a":"turn failure into success","o":["deadline","within two minutes","career opportunities","turn failure into success"]}]},{"level":"B1","id":"personal","title":"Personal Life & Relationships","q":[{"k":"cloze","p":"The good thing about him is that he's really _____.","a":"reliable","o":["reliable","higher salary","talkative","job interview"]},{"k":"cloze","p":"I like people who _____.","a":"get straight to the point","o":["within two minutes","career opportunities","less expensive than","get straight to the point"]},{"k":"cloze","p":"The downside is that he's very _____ about small things.","a":"stubborn","o":["higher salary","stubborn","get off","parking space"]},{"k":"cloze","p":"In my opinion, _____ in every situation.","a":"family comes first","o":["family comes first","get off","more space","parking space"]},{"k":"cloze","p":"We think differently, so let's _____ politely.","a":"agree to disagree","o":["across the street from","I'm not sure whether","agree to disagree","less expensive than"]},{"k":"cloze","p":"My mother thinks he's a bit _____ by everyone.","a":"spoiled","o":["look around","traditional","spoiled","experience"]},{"k":"cloze","p":"Everyone says she's very _____ and easy to talk to.","a":"down-to-earth","o":["taking notes","colleague","down-to-earth","furniture section"]},{"k":"cloze","p":"have a lot in common / get _____ well","a":"along","o":["straight","along","humour","someone's"]},{"k":"cloze","p":"get straight to the _____","a":"point","o":["point","along","nerves","great"]},{"k":"cloze","p":"have a great _____ of humour","a":"sense","o":["sense","along","straight","hard"]},{"k":"cloze","p":"get on someone's _____","a":"nerves","o":["nerves","common","sense","concerned"]},{"k":"cloze","p":"learn the _____ way","a":"hard","o":["hard","sense","straight","someone's"]},{"k":"cloze","p":"as far as I'm _____","a":"concerned","o":["common","concerned","hard","straight"]}]},{"level":"A2.2","id":"t1_1events","title":"Special Events","q":[{"k":"def2term","p":"The part of a wedding when two people get married.","a":"wedding ceremony","o":["wedding ceremony","groom","post office","catching up"]},{"k":"def2term","p":"The woman who is getting married.","a":"bride","o":["convenient","bride","dress up","wedding ceremony"]},{"k":"def2term","p":"The man who is getting married.","a":"groom","o":["wedding ceremony","bride","groom","countryside"]},{"k":"def2term","p":"A party or happy time for something special.","a":"celebration","o":["crime programmes","dress up","celebration","countryside"]},{"k":"def2term","p":"Very dark blue.","a":"navy","o":["navy","dress up","get off","day off"]},{"k":"def2term","p":"A day when you do not work.","a":"day off","o":["heating","day off","residential area","furnished apartment"]},{"k":"def2term","p":"A place with farms and trees, away from the city.","a":"countryside","o":["soundtrack","turn left","countryside","disappointing"]},{"k":"term2def","p":"wedding ceremony","a":"The part of a wedding when two people get married.","o":["Full of people, with little space to move.","Wear special, nice clothes for a party.","Easy to use or suitable for what you need.","The part of a wedding when two people get married."]},{"k":"term2def","p":"bride","a":"The woman who is getting married.","o":["The woman who is getting married.","Go somewhere with another person.","A party or happy time for something special.","A place where you can send letters and parcels."]},{"k":"term2def","p":"groom","a":"The man who is getting married.","o":["Put your jacket on a hook or hanger.","Full of people, with little space to move.","The man who is getting married.","The woman who is getting married."]},{"k":"term2def","p":"celebration","a":"A party or happy time for something special.","o":["Something is true, but it does not stop something else.","A party or happy time for something special.","A time when people in a family meet.","Take your things out of bags or boxes."]},{"k":"term2def","p":"navy","a":"Very dark blue.","o":["Quiet and calm.","Very dark blue.","I should leave now.","Come to someone's home."]},{"k":"term2def","p":"day off","a":"A day when you do not work.","o":["People in your family, like aunts, uncles and cousins.","A day when you do not work.","Wear special, nice clothes for a party.","A part of a town or city where people live."]},{"k":"cloze","p":"The _____ starts at three.","a":"wedding ceremony","o":["anniversary","a ten-minute walk","wedding ceremony","make a wish"]},{"k":"cloze","p":"Mona is the _____.","a":"bride","o":["bride","downtown","dress up","family gathering"]},{"k":"cloze","p":"Sami is the _____.","a":"groom","o":["groom","furnished apartment","convenient","dress up"]},{"k":"cloze","p":"We are planning a birthday _____.","a":"celebration","o":["downtown","celebration","even though","relatives"]},{"k":"cloze","p":"Omar is wearing a _____ suit.","a":"navy","o":["navy","come over","playground","groom"]},{"k":"cloze","p":"I have a _____ tomorrow.","a":"day off","o":["I'm really into...","breaks down","day off","disappointing"]},{"k":"cloze","p":"We live in the _____.","a":"countryside","o":["countryside","come along","furnished apartment","day off"]}]},{"level":"A2.2","id":"t1_2time","title":"Time & Plans","q":[{"k":"def2term","p":"A polite way to say you cannot do something.","a":"I'm afraid I can't.","o":["I'm afraid I can't.","takes out the garbage","catching up","unpack"]},{"k":"def2term","p":"Look at my plans to see when I am free.","a":"check my diary","o":["I'm afraid I can't.","wedding ceremony","check my diary","neighborhood"]},{"k":"def2term","p":"That time or plan is suitable for me.","a":"That works for me.","o":["That works for me.","breaks down","landlord","countryside"]},{"k":"def2term","p":"Can you come and do something with our group?","a":"Can you join us?","o":["on the edge of my seat","post office","Can you join us?","Hang your jacket up"]},{"k":"def2term","p":"Something unexpected has happened and needs my attention.","a":"Something has come up.","o":["crime programmes","crowded","playground","Something has come up."]},{"k":"def2term","p":"After that event or activity.","a":"afterwards","o":["afterwards","day off","celebration","dress up"]},{"k":"def2term","p":"Arrange for a restaurant to keep a table for you.","a":"book a table","o":["book a table","hang out","peaceful","groom"]},{"k":"term2def","p":"I'm afraid I can't.","a":"A polite way to say you cannot do something.","o":["Carries the rubbish from inside the home to an outside bin.","A polite way to say you cannot do something.","Put your jacket on a hook or hanger.","Stops working because something is wrong."]},{"k":"term2def","p":"check my diary","a":"Look at my plans to see when I am free.","o":["A time when people in a family meet.","The area around your home and the people who live there.","Look at my plans to see when I am free.","Something unexpected has happened and needs my attention."]},{"k":"term2def","p":"That works for me.","a":"That time or plan is suitable for me.","o":["That time or plan is suitable for me.","A part of a town or city where people live.","The woman who is getting married.","A special date you remember each year, like your wedding date."]},{"k":"term2def","p":"Can you join us?","a":"Can you come and do something with our group?","o":["Spend time relaxing or enjoying yourself with other people.","Can you come and do something with our group?","The man who is getting married.","I am very interested in something and enjoy it a lot."]},{"k":"term2def","p":"Something has come up.","a":"Something unexpected has happened and needs my attention.","o":["The woman who is getting married.","I am very interested in something and enjoy it a lot.","Something unexpected has happened and needs my attention.","Full of people, with little space to move."]},{"k":"term2def","p":"afterwards","a":"After that event or activity.","o":["Take your things out of bags or boxes.","After that event or activity.","Clothes that need washing or are being washed.","That is useful or convenient."]},{"k":"cloze","p":"Let me _____ first.","a":"check my diary","o":["check my diary","make a wish","playground","crime programmes"]},{"k":"cloze","p":"We need to leave _____.","a":"by seven","o":["post office","downtown","by seven","I'm really into..."]}]},{"level":"A2.2","id":"t1_3house","title":"Housework","q":[{"k":"def2term","p":"Take your things out of bags or boxes.","a":"unpack","o":["unpack","disappointing","post office","peaceful"]},{"k":"def2term","p":"Returns his things to the places where they belong.","a":"puts his things away","o":["I'd really recommend it.","working properly","furnished apartment","puts his things away"]},{"k":"def2term","p":"Put your jacket on a hook or hanger.","a":"Hang your jacket up","o":["puts his things away","Hang your jacket up","make the bed","balcony"]},{"k":"def2term","p":"Jobs you do to keep your home clean and tidy.","a":"housework","o":["groom","housework","disappointing","landlord"]},{"k":"def2term","p":"It is OK with me; I am happy or willing to do it.","a":"I don't mind","o":["breaks down","unpack","I don't mind","on the edge of my seat"]},{"k":"def2term","p":"Washing plates, cups and other things used for eating.","a":"doing the dishes","o":["doing the dishes","check my diary","I'd really recommend it.","I'm not good at..."]},{"k":"def2term","p":"Clothes that need washing or are being washed.","a":"laundry","o":["breaks down","laundry","blowing out","celebration"]},{"k":"term2def","p":"unpack","a":"Take your things out of bags or boxes.","o":["An apartment that already has furniture in it.","Returns his things to the places where they belong.","Take your things out of bags or boxes.","I think it is very good and you should try it."]},{"k":"term2def","p":"puts his things away","a":"Returns his things to the places where they belong.","o":["Easy to use or suitable for what you need.","The music used in a film or TV programme.","Think of something you really want to happen.","Returns his things to the places where they belong."]},{"k":"term2def","p":"Hang your jacket up","a":"Put your jacket on a hook or hanger.","o":["That is useful or convenient.","A raised outdoor area attached to a building, with a railing.","Put your jacket on a hook or hanger.","It is good enough to spend your time watching it."]},{"k":"term2def","p":"housework","a":"Jobs you do to keep your home clean and tidy.","o":["Jobs you do to keep your home clean and tidy.","Clothes that need washing or are being washed.","A shop where you can buy medicines.","Returns his things to the places where they belong."]},{"k":"term2def","p":"I don't mind","a":"It is OK with me; I am happy or willing to do it.","o":["Road signals that tell drivers when to stop or go.","Talking to someone about what has happened since you last met.","A special date you remember each year, like your wedding date.","It is OK with me; I am happy or willing to do it."]},{"k":"term2def","p":"doing the dishes","a":"Washing plates, cups and other things used for eating.","o":["Leave a bus, train or other form of public transport.","A special date you remember each year, like your wedding date.","Washing plates, cups and other things used for eating.","The system that keeps a building warm."]},{"k":"cloze","p":"I need to _____ my boxes.","a":"unpack","o":["bride","soundtrack","unpack","landlord"]},{"k":"cloze","p":"He _____ after work.","a":"puts his things away","o":["traffic lights","landlord","It depends on my mood.","puts his things away"]},{"k":"cloze","p":"We share the _____ at home.","a":"housework","o":["landlord","peaceful","housework","laundry"]},{"k":"cloze","p":"There is a lot of _____ today.","a":"laundry","o":["breaks down","get off","laundry","furnished apartment"]},{"k":"cloze","p":"I _____ every morning.","a":"make the bed","o":["traffic lights","make the bed","I don't mind","balcony"]},{"k":"cloze","p":"He _____ every evening.","a":"takes out the garbage","o":["It depends on my mood.","catching up","convenient","takes out the garbage"]},{"k":"cloze","p":"There is a problem with the _____.","a":"heating","o":["convenient","breaks down","heating","residential area"]}]},{"level":"A2.2","id":"t1_4town","title":"Town & Places","q":[{"k":"def2term","p":"The area around your home and the people who live there.","a":"neighborhood","o":["breaks down","even though","neighborhood","playground"]},{"k":"def2term","p":"In or to the central part of a town or city.","a":"downtown","o":["rush hour","downtown","family gathering","relatives"]},{"k":"def2term","p":"Full of people, with little space to move.","a":"crowded","o":["convenient","crowded","neighborhood","landlord"]},{"k":"def2term","p":"Quiet and calm.","a":"peaceful","o":["peaceful","traffic lights","convenient","post office"]},{"k":"def2term","p":"A part of a town or city where people live.","a":"residential area","o":["residential area","landlord","traffic lights","rush hour"]},{"k":"def2term","p":"A place where you can send letters and parcels.","a":"post office","o":["post office","laundry","It's worth watching.","pharmacy"]},{"k":"def2term","p":"Change direction and go to the left.","a":"turn left","o":["disappointing","turn left","unpack","I'm really into..."]},{"k":"term2def","p":"neighborhood","a":"The area around your home and the people who live there.","o":["Returns his things to the places where they belong.","The area around your home and the people who live there.","A time when people in a family meet.","In or to the central part of a town or city."]},{"k":"term2def","p":"downtown","a":"In or to the central part of a town or city.","o":["Arrange the sheets and covers so the bed looks tidy.","My choice changes with how I feel at the time.","In or to the central part of a town or city.","Easy to use or suitable for what you need."]},{"k":"term2def","p":"crowded","a":"Full of people, with little space to move.","o":["My choice changes with how I feel at the time.","Full of people, with little space to move.","Change direction and go to the left.","Talking to someone about what has happened since you last met."]},{"k":"term2def","p":"peaceful","a":"Quiet and calm.","o":["Very dark blue.","Quiet and calm.","That is useful or convenient.","The woman who is getting married."]},{"k":"term2def","p":"residential area","a":"A part of a town or city where people live.","o":["The music used in a film or TV programme.","Not as good as you hoped or expected.","A part of a town or city where people live.","Change direction and go to the left."]},{"k":"term2def","p":"post office","a":"A place where you can send letters and parcels.","o":["In or to the central part of a town or city.","The woman who is getting married.","Wear special, nice clothes for a party.","A place where you can send letters and parcels."]},{"k":"cloze","p":"My _____ has a small garden.","a":"neighborhood","o":["neighborhood","hang out","downtown","turn left"]},{"k":"cloze","p":"We usually go shopping _____.","a":"downtown","o":["playground","Documentaries","downtown","convenient"]},{"k":"cloze","p":"The bus is _____ this morning.","a":"crowded","o":["crowded","downtown","bride","dress up"]},{"k":"cloze","p":"The garden is _____ in the morning.","a":"peaceful","o":["heating","peaceful","traffic lights","post office"]},{"k":"cloze","p":"My house is in a _____.","a":"residential area","o":["navy","get off","residential area","anniversary"]},{"k":"cloze","p":"The _____ is near the police station.","a":"post office","o":["post office","downtown","groom","navy"]},{"k":"cloze","p":"Stop at the red _____.","a":"traffic lights","o":["make a wish","traffic lights","episode","pharmacy"]}]},{"level":"A2.2","id":"t1_5ent","title":"Entertainment & Culture","q":[{"k":"def2term","p":"I am very interested in something and enjoy it a lot.","a":"I'm really into...","o":["I'm afraid I can't.","landlord","I'm really into...","breaks down"]},{"k":"def2term","p":"I have liked or enjoyed something for a long time.","a":"I've always been a fan of...","o":["on the edge of my seat","I'm really into...","I've always been a fan of...","puts his things away"]},{"k":"def2term","p":"TV shows about crimes and the people who try to solve them.","a":"crime programmes","o":["rush hour","crime programmes","I'm really into...","come along"]},{"k":"def2term","p":"One part of a TV or radio series.","a":"episode","o":["episode","post office","blowing out","heating"]},{"k":"def2term","p":"The music used in a film or TV programme.","a":"soundtrack","o":["catching up","soundtrack","post office","family gathering"]},{"k":"def2term","p":"My choice changes with how I feel at the time.","a":"It depends on my mood.","o":["breaks down","get off","Give it a try.","It depends on my mood."]},{"k":"def2term","p":"Very excited and waiting to see what happens next.","a":"on the edge of my seat","o":["I've always been a fan of...","I'm not good at...","Give it a try.","on the edge of my seat"]},{"k":"term2def","p":"I'm really into...","a":"I am very interested in something and enjoy it a lot.","o":["One part of a TV or radio series.","Returns his things to the places where they belong.","I am very interested in something and enjoy it a lot.","Clothes that need washing or are being washed."]},{"k":"term2def","p":"I've always been a fan of...","a":"I have liked or enjoyed something for a long time.","o":["A part of a town or city where people live.","Try something to see if you like it or can do it.","The music used in a film or TV programme.","I have liked or enjoyed something for a long time."]},{"k":"term2def","p":"crime programmes","a":"TV shows about crimes and the people who try to solve them.","o":["Try something to see if you like it or can do it.","Something is true, but it does not stop something else.","TV shows about crimes and the people who try to solve them.","A place where you can send letters and parcels."]},{"k":"term2def","p":"episode","a":"One part of a TV or radio series.","o":["A person you rent a house or flat from.","One part of a TV or radio series.","An outdoor place where children can play.","I do not have much skill in a particular activity."]},{"k":"term2def","p":"soundtrack","a":"The music used in a film or TV programme.","o":["The music used in a film or TV programme.","The system that keeps a building warm.","Try something to see if you like it or can do it.","Leave a bus, train or other form of public transport."]},{"k":"term2def","p":"It depends on my mood.","a":"My choice changes with how I feel at the time.","o":["That time or plan is suitable for me.","Think of something you really want to happen.","A polite way to say you cannot do something.","My choice changes with how I feel at the time."]},{"k":"cloze","p":"I enjoy watching _____.","a":"crime programmes","o":["I don't mind","crime programmes","make a wish","I'd better go."]},{"k":"cloze","p":"We watch one _____ every Friday.","a":"episode","o":["landlord","episode","peaceful","disappointing"]},{"k":"cloze","p":"The film has a beautiful _____.","a":"soundtrack","o":["episode","heating","soundtrack","bride"]},{"k":"cloze","p":"The end of the film was _____.","a":"disappointing","o":["unpack","countryside","disappointing","downtown"]},{"k":"cloze","p":"I like _____ about animals.","a":"documentaries","o":["documentaries","turn left","crime programmes","come along"]},{"k":"cloze","p":"It was great _____ with you.","a":"catching up","o":["episode","laundry","catching up","That's handy."]}]},{"level":"A2.1","id":"t2_body","title":"Body Parts","q":[{"k":"def2term","p":"Pain inside your throat.","a":"sore throat","o":["sore throat","included","catch the bus","reservation"]},{"k":"def2term","p":"When liquid comes out of your nose, often because of a cold.","a":"runny nose","o":["task","runny nose","luggage","keep getting"]},{"k":"def2term","p":"Use your nose or mouth to take air in and out.","a":"breathe through","o":["per night","borrow","breathe through","subtitles"]},{"k":"def2term","p":"Feeling as if you or the room is turning, so you may fall.","a":"dizzy","o":["solutions","dizzy","improve","runny nose"]},{"k":"def2term","p":"Could not keep my body steady, so I nearly fell or fell.","a":"lost my balance","o":["designs","lost my balance","prefer texting to calling","canceled"]},{"k":"def2term","p":"Fell so that my knee hit the ground first.","a":"landed on my knee","o":["dizzy","landed on my knee","I got it.","I'm not sure about that."]},{"k":"def2term","p":"Someone must look at it carefully to see if anything is wrong.","a":"needs to be checked","o":["delayed","needs to be checked","dizzy","vacation"]},{"k":"term2def","p":"sore throat","a":"Pain inside your throat.","o":["I understand it now.","At the planned time, without being late.","Helping customers with questions or problems.","Pain inside your throat."]},{"k":"term2def","p":"runny nose","a":"When liquid comes out of your nose, often because of a cold.","o":["When liquid comes out of your nose, often because of a cold.","Stop what you are doing and relax for a while.","A place in a wall where you put a plug to get power.","Move your body or walk instead of sitting still."]},{"k":"term2def","p":"breathe through","a":"Use your nose or mouth to take air in and out.","o":["Making it hard to think about what you are doing.","I understand that, and it seems like a good idea.","Get an app from the internet onto your phone or computer.","Use your nose or mouth to take air in and out."]},{"k":"term2def","p":"dizzy","a":"Feeling as if you or the room is turning, so you may fall.","o":["Stop what you are doing and relax for a while.","Feeling as if you or the room is turning, so you may fall.","Do your job at home instead of going to the workplace.","Words on a screen that show what people are saying."]},{"k":"term2def","p":"lost my balance","a":"Could not keep my body steady, so I nearly fell or fell.","o":["When liquid comes out of your nose, often because of a cold.","Could not keep my body steady, so I nearly fell or fell.","A piece of work that you need to do.","Feeling as if you or the room is turning, so you may fall."]},{"k":"term2def","p":"landed on my knee","a":"Fell so that my knee hit the ground first.","o":["At the present time; these days.","Fell so that my knee hit the ground first.","Move your body or walk instead of sitting still.","Knowledge or skill you get from doing something."]},{"k":"cloze","p":"I have a _____ today.","a":"sore throat","o":["subtitles","move around","sore throat","socket"]},{"k":"cloze","p":"I have a _____ and a headache.","a":"runny nose","o":["runny nose","move around","vacation","keep getting"]},{"k":"cloze","p":"It's hard to _____ my nose.","a":"breathe through","o":["write down","breathe through","pronunciation","subject"]},{"k":"cloze","p":"I felt _____ while I was walking home.","a":"dizzy","o":["sales department","dictionary","dizzy","skills"]},{"k":"cloze","p":"I _____ and fell.","a":"lost my balance","o":["distracting","lost my balance","It depends.","breathe through"]},{"k":"cloze","p":"I slipped and _____.","a":"landed on my knee","o":["distracting","prefer texting to calling","landed on my knee","It depends."]},{"k":"cloze","p":"Your arm _____.","a":"needs to be checked","o":["I see it differently.","pause","needs to be checked","focus"]}]},{"level":"A2.1","id":"t2_education","title":"Education","q":[{"k":"def2term","p":"School work that your teacher asks you to do at home.","a":"homework","o":["pause","solving problems","homework","experience"]},{"k":"def2term","p":"Tasks or pieces of work that a teacher gives students.","a":"assignments","o":["assignments","advice","breathe through","It depends."]},{"k":"def2term","p":"Finding answers to questions or difficulties.","a":"solving problems","o":["subject","experience","solving problems","achieve our goals"]},{"k":"def2term","p":"An area of knowledge that you study at school.","a":"subject","o":["skills","solutions","subject","solving problems"]},{"k":"def2term","p":"Drawings or plans that show how something will look.","a":"designs","o":["skills","designs","It depends.","meaning"]},{"k":"def2term","p":"Do or say things that are not correct.","a":"make mistakes","o":["make mistakes","book our flights","available","That makes sense"]},{"k":"def2term","p":"What a word, sentence or idea tells you.","a":"meaning","o":["dizzy","meaning","luggage","per night"]},{"k":"term2def","p":"homework","a":"School work that your teacher asks you to do at home.","o":["Words on a screen that show what people are saying.","Stop what you are doing and relax for a while.","School work that your teacher asks you to do at home.","Something you often do that is bad for your health."]},{"k":"term2def","p":"assignments","a":"Tasks or pieces of work that a teacher gives students.","o":["An arrangement to keep a room, seat or table for you.","I understand that, and it seems like a good idea.","Tasks or pieces of work that a teacher gives students.","The answer or choice changes with the situation."]},{"k":"term2def","p":"solving problems","a":"Finding answers to questions or difficulties.","o":["Ways of speaking that show where people come from.","I share your feelings or opinion.","Finding answers to questions or difficulties.","I think that something is true."]},{"k":"term2def","p":"subject","a":"An area of knowledge that you study at school.","o":["Keep your work and plans in a clear, tidy order.","Tasks or pieces of work that a teacher gives students.","Move your body or walk instead of sitting still.","An area of knowledge that you study at school."]},{"k":"term2def","p":"designs","a":"Drawings or plans that show how something will look.","o":["An area of knowledge that you study at school.","Makes something clear or easy to understand.","Could not keep my body steady, so I nearly fell or fell.","Drawings or plans that show how something will look."]},{"k":"term2def","p":"make mistakes","a":"Do or say things that are not correct.","o":["Do or say things that are not correct.","The answer or choice changes with the situation.","I completely share your opinion.","Alone, without help from another person."]},{"k":"cloze","p":"I have a lot of _____ today.","a":"homework","o":["prepare reports","homework","advice","assignments"]},{"k":"cloze","p":"We have two _____ this week.","a":"assignments","o":["dictionary","assignments","explains","focus"]},{"k":"cloze","p":"I enjoy _____ in math.","a":"solving problems","o":["meaning","solving problems","download an app","nowadays"]},{"k":"cloze","p":"What is your favorite _____?","a":"subject","o":["subject","good grades","runny nose","uncomfortable"]},{"k":"cloze","p":"Jack enjoys creating new _____.","a":"designs","o":["Gate","explore","designs","I believe..."]},{"k":"cloze","p":"I sometimes _____ when I speak English.","a":"make mistakes","o":["sales department","socket","make mistakes","vacation"]},{"k":"cloze","p":"What is the _____ of this word?","a":"meaning","o":["meaning","borrow","improve","regular practice"]}]},{"level":"A2.1","id":"t2_opinions","title":"Opinions & Preferences","q":[{"k":"def2term","p":"I usually choose something.","a":"I tend to choose...","o":["I tend to choose...","I believe...","repair shop","I see it differently."]},{"k":"def2term","p":"I am not very interested in something.","a":"I'm not really into...","o":["accents","I tend to choose...","explains","I'm not really into..."]},{"k":"def2term","p":"I have a different opinion.","a":"I see it differently.","o":["homework","regular practice","work from home","I see it differently."]},{"k":"def2term","p":"I like or enjoy something a lot.","a":"I'm a fan of...","o":["meetings","It depends.","I'm a fan of...","I see it differently."]},{"k":"def2term","p":"Not feeling physically comfortable or relaxed.","a":"uncomfortable","o":["uncomfortable","notifications","regular practice","designs"]},{"k":"def2term","p":"Stop something for a short time, then continue it.","a":"pause","o":["pause","dictionary","regular practice","I believe..."]},{"k":"def2term","p":"I completely share your opinion.","a":"I totally agree.","o":["stay active","I totally agree.","I haven't thought about it.","Gate"]},{"k":"term2def","p":"I tend to choose...","a":"I usually choose something.","o":["I usually choose something.","Ready for someone to use or book.","That is a sensible idea or reason.","Happening later than planned."]},{"k":"term2def","p":"I'm not really into...","a":"I am not very interested in something.","o":["Short messages from apps that tell you about something new.","Something that is very easy to do.","I am not very interested in something.","Helping customers with questions or problems."]},{"k":"term2def","p":"I see it differently.","a":"I have a different opinion.","o":["I have a different opinion.","Answers to problems or ways to solve them.","Times when people come together to discuss something.","I think that something is true."]},{"k":"term2def","p":"I'm a fan of...","a":"I like or enjoy something a lot.","o":["Write and organize information about work or results.","I like or enjoy something a lot.","I usually choose something.","Makes something clear or easy to understand."]},{"k":"term2def","p":"uncomfortable","a":"Not feeling physically comfortable or relaxed.","o":["Ways of speaking that show where people come from.","Work more hours than your usual working hours.","Easy or useful for you and your situation.","Not feeling physically comfortable or relaxed."]},{"k":"term2def","p":"pause","a":"Stop something for a short time, then continue it.","o":["Words on a screen that show what people are saying.","Keep your work and plans in a clear, tidy order.","Doing something often to get better at it.","Stop something for a short time, then continue it."]},{"k":"cloze","p":"This chair is _____.","a":"uncomfortable","o":["uncomfortable","pause","It depends.","prepare reports"]},{"k":"cloze","p":"Can you _____ the film?","a":"pause","o":["advice","pause","skills","accents"]},{"k":"cloze","p":"English _____ help me understand films.","a":"subtitles","o":["I believe...","keep getting","subtitles","stay organized"]},{"k":"cloze","p":"Some _____ are difficult to understand.","a":"accents","o":["I believe...","accents","pause","socket"]},{"k":"cloze","p":"I want to improve my _____.","a":"pronunciation","o":["pronunciation","prepare reports","stay organized","It depends."]},{"k":"cloze","p":"This exercise is _____.","a":"a piece of cake","o":["a piece of cake","work overtime","subject","I'm a fan of..."]}]},{"level":"A2.1","id":"t2_tech","title":"Technology & Time","q":[{"k":"def2term","p":"Like sending messages more than making phone calls.","a":"prefer texting to calling","o":["subtitles","stay up late","breathe through","prefer texting to calling"]},{"k":"def2term","p":"I understand that, and it seems like a good idea.","a":"That makes sense","o":["That makes sense","notifications","socket","homework"]},{"k":"def2term","p":"At the present time; these days.","a":"nowadays","o":["write down","nowadays","subject","sales department"]},{"k":"def2term","p":"A place in a wall where you put a plug to get power.","a":"socket","o":["by yourself","uncomfortable","socket","dizzy"]},{"k":"def2term","p":"Pull my charger's plug out of the socket.","a":"unplug my charger","o":["I got it.","subject","unplug my charger","unhealthy habit"]},{"k":"def2term","p":"Get something again and again.","a":"keep getting","o":["keep getting","socket","I totally agree.","sales department"]},{"k":"def2term","p":"Making it hard to think about what you are doing.","a":"distracting","o":["dizzy","explains","distracting","keep getting"]},{"k":"term2def","p":"prefer texting to calling","a":"Like sending messages more than making phone calls.","o":["Helping customers with questions or problems.","Making it hard to think about what you are doing.","At the planned time, without being late.","Like sending messages more than making phone calls."]},{"k":"term2def","p":"That makes sense","a":"I understand that, and it seems like a good idea.","o":["Words on a screen that show what people are saying.","An area of knowledge that you study at school.","Knowledge or skill you get from doing something.","I understand that, and it seems like a good idea."]},{"k":"term2def","p":"nowadays","a":"At the present time; these days.","o":["I completely share your opinion.","At the present time; these days.","Doing something often to get better at it.","A place where people fix broken things."]},{"k":"term2def","p":"socket","a":"A place in a wall where you put a plug to get power.","o":["Could not keep my body steady, so I nearly fell or fell.","Something you often do that is bad for your health.","Feeling as if you or the room is turning, so you may fall.","A place in a wall where you put a plug to get power."]},{"k":"term2def","p":"unplug my charger","a":"Pull my charger's plug out of the socket.","o":["Something that is very easy to do.","Pull my charger's plug out of the socket.","Makes something clear or easy to understand.","Drawings or plans that show how something will look."]},{"k":"term2def","p":"keep getting","a":"Get something again and again.","o":["Abilities that help you do something well.","Make something better or become better at something.","Get something again and again.","The people you work with."]},{"k":"cloze","p":"I _____ when I am busy.","a":"prefer texting to calling","o":["write down","That makes sense","luggage","prefer texting to calling"]},{"k":"cloze","p":"You prefer texting? _____.","a":"That makes sense","o":["meaning","That makes sense","notifications","keep getting"]},{"k":"cloze","p":"There is a _____ next to the TV.","a":"socket","o":["socket","colleagues","internet connection","convenient"]},{"k":"cloze","p":"I'll _____ now.","a":"unplug my charger","o":["on time","unplug my charger","It depends.","That makes sense"]},{"k":"cloze","p":"I _____ work messages.","a":"keep getting","o":["dictionary","lost my balance","keep getting","repair shop"]},{"k":"cloze","p":"These messages are _____.","a":"distracting","o":["distracting","focus","delayed","internet connection"]},{"k":"cloze","p":"I get too many _____.","a":"notifications","o":["notifications","repair shop","subtitles","luggage"]}]},{"level":"A2.1","id":"t2_travel","title":"Travelling","q":[{"k":"def2term","p":"Time away from work or school to rest or travel.","a":"vacation","o":["keep getting","make mistakes","vacation","delayed"]},{"k":"def2term","p":"Visit a place and look around to discover more about it.","a":"explore","o":["sore throat","explore","focus","meetings"]},{"k":"def2term","p":"Arrange and pay for our places on a plane.","a":"book our flights","o":["experience","at the last minute","book our flights","explore"]},{"k":"def2term","p":"Ready for someone to use or book.","a":"available","o":["available","included","stay active","convenient"]},{"k":"def2term","p":"For each night you stay.","a":"per night","o":["per night","keep getting","socket","delayed"]},{"k":"def2term","p":"Provided as part of the price or service.","a":"included","o":["included","luggage","internet connection","colleagues"]},{"k":"def2term","p":"An arrangement to keep a room, seat or table for you.","a":"reservation","o":["solutions","notifications","reservation","explains"]},{"k":"term2def","p":"vacation","a":"Time away from work or school to rest or travel.","o":["A book or online tool that gives the meanings of words.","When liquid comes out of your nose, often because of a cold.","Do your job at home instead of going to the workplace.","Time away from work or school to rest or travel."]},{"k":"term2def","p":"explore","a":"Visit a place and look around to discover more about it.","o":["Doing something often to get better at it.","Visit a place and look around to discover more about it.","Use your nose or mouth to take air in and out.","A book or online tool that gives the meanings of words."]},{"k":"term2def","p":"book our flights","a":"Arrange and pay for our places on a plane.","o":["The part of a company that sells its products or services.","Arrange and pay for our places on a plane.","Stay awake until late at night.","I share your feelings or opinion."]},{"k":"term2def","p":"available","a":"Ready for someone to use or book.","o":["Ready for someone to use or book.","Do or say things that are not correct.","Happening later than planned.","Stopped from happening as planned."]},{"k":"term2def","p":"per night","a":"For each night you stay.","o":["I am not very interested in something.","Finding answers to questions or difficulties.","Make something better or become better at something.","For each night you stay."]},{"k":"term2def","p":"included","a":"Provided as part of the price or service.","o":["Like sending messages more than making phone calls.","Provided as part of the price or service.","I have a different opinion.","Stopped from happening as planned."]},{"k":"cloze","p":"I really need a _____.","a":"vacation","o":["Gate","vacation","meaning","convenient"]},{"k":"cloze","p":"We want to _____ the city.","a":"explore","o":["borrow","breathe through","explore","per night"]},{"k":"cloze","p":"We need to _____ today.","a":"book our flights","o":["delayed","book our flights","per night","I totally agree."]},{"k":"cloze","p":"Do you have any rooms _____?","a":"available","o":["available","socket","pronunciation","task"]},{"k":"cloze","p":"The room costs eighty dollars _____.","a":"per night","o":["per night","explore","advice","luggage"]},{"k":"cloze","p":"Is breakfast _____?","a":"included","o":["focus","pause","included","solutions"]},{"k":"cloze","p":"I have a _____ in my name.","a":"reservation","o":["reservation","Gate","colleagues","dictionary"]}]},{"level":"A2.1","id":"t2_work","title":"Work & Jobs","q":[{"k":"def2term","p":"Helping customers with questions or problems.","a":"customer service","o":["customer service","pronunciation","achieve our goals","convenient"]},{"k":"def2term","p":"The people you work with.","a":"colleagues","o":["meetings","colleagues","accents","keep getting"]},{"k":"def2term","p":"The part of a company that sells its products or services.","a":"sales department","o":["I believe...","by yourself","sales department","good grades"]},{"k":"def2term","p":"Write and organize information about work or results.","a":"prepare reports","o":["colleagues","prepare reports","assignments","on time"]},{"k":"def2term","p":"Do your job at home instead of going to the workplace.","a":"work from home","o":["uncomfortable","work from home","dictionary","solutions"]},{"k":"def2term","p":"Easy or useful for you and your situation.","a":"convenient","o":["make mistakes","keep getting","convenient","meetings"]},{"k":"def2term","p":"Give your attention to one thing.","a":"focus","o":["designs","focus","skills","make mistakes"]},{"k":"term2def","p":"customer service","a":"Helping customers with questions or problems.","o":["Succeed in doing the things we want to do.","Helping customers with questions or problems.","Get something again and again.","Stopped from happening as planned."]},{"k":"term2def","p":"colleagues","a":"The people you work with.","o":["Give your attention to one thing.","Easy or useful for you and your situation.","Not feeling physically comfortable or relaxed.","The people you work with."]},{"k":"term2def","p":"sales department","a":"The part of a company that sells its products or services.","o":["The part of a company that sells its products or services.","Get an app from the internet onto your phone or computer.","High marks that show you have done well in schoolwork or tests.","Do or say things that are not correct."]},{"k":"term2def","p":"prepare reports","a":"Write and organize information about work or results.","o":["Write and organize information about work or results.","Doing something often to get better at it.","That is a sensible idea or reason.","Use your nose or mouth to take air in and out."]},{"k":"term2def","p":"work from home","a":"Do your job at home instead of going to the workplace.","o":["Write and organize information about work or results.","Do your job at home instead of going to the workplace.","Succeed in doing the things we want to do.","Times when people come together to discuss something."]},{"k":"term2def","p":"convenient","a":"Easy or useful for you and your situation.","o":["Arrived too late to get on my plane.","Easy or useful for you and your situation.","That is a sensible idea or reason.","Put information on paper so you can remember it."]},{"k":"cloze","p":"I work in _____.","a":"customer service","o":["sore throat","included","customer service","sales department"]},{"k":"cloze","p":"My _____ are very helpful.","a":"colleagues","o":["colleagues","dictionary","experience","meetings"]},{"k":"cloze","p":"He works in the _____.","a":"sales department","o":["subtitles","sales department","skills","experience"]},{"k":"cloze","p":"I _____ every Friday.","a":"prepare reports","o":["advice","make mistakes","prepare reports","solving problems"]},{"k":"cloze","p":"I _____ twice a week.","a":"work from home","o":["work from home","sales department","pronunciation","included"]},{"k":"cloze","p":"Working near my home is _____.","a":"convenient","o":["make mistakes","convenient","focus","explore"]},{"k":"cloze","p":"I need a quiet place to _____.","a":"focus","o":["stay active","focus","distracting","nowadays"]}]},{"level":"A1.2","id":"t3_directions","title":"Directions","q":[{"k":"cloze","p":"Excuse me, is there a _____ around here?","a":"pharmacy","o":["pharmacy","need","telling","it's"]},{"k":"cloze","p":"_____ thanks a lot.","a":"Great","o":["Excuse","opposite","Great","mind"]},{"k":"cloze","p":"Excuse me, I need to _____ an ATM. Can you help me?","a":"find","o":["corner","find","course","nice"]},{"k":"cloze","p":"Thank you so much for your _____","a":"help","o":["museum","help","office","it's"]},{"k":"cloze","p":"Hello, would you mind telling me where the _____ office is?","a":"post","o":["post","pharmacy","Great","much"]},{"k":"cloze","p":"Oh, it's not far from here. Can you see the museum _____ to the bank?","a":"next","o":["telling","next","much","corner"]},{"k":"cloze","p":"Yes, of _____ I can see it.","a":"course","o":["course","pharmacy","post","around"]},{"k":"cloze","p":"Well, the post office is _____ the museum. It's right on the corner.","a":"opposite","o":["Excuse","help","opposite","next"]},{"k":"cloze","p":"I see, it's quite _____ Thanks for your kindness. Have a nice day!","a":"close","o":["close","corner","around","much"]}]},{"level":"A1.2","id":"t3_doctor","title":"At the Doctor","q":[{"k":"cloze","p":"Hello, what's your _____","a":"name","o":["name","fast","rest","head"]},{"k":"cloze","p":"My _____ is Adam.","a":"name","o":["name","headache","cold","water"]},{"k":"cloze","p":"How are you _____","a":"today","o":["today","fast","start","tired"]},{"k":"cloze","p":"My head _____ me. I have a headache.","a":"hurts","o":["rest","hurts","fever","drink"]},{"k":"cloze","p":"When did it _____","a":"start","o":["tired","start","food","name"]},{"k":"cloze","p":"Do you have a _____","a":"fever","o":["fever","what's","stomachache","drink"]},{"k":"cloze","p":"Do you feel _____","a":"tired","o":["tired","Adam","name","rest"]},{"k":"cloze","p":"Yes, I feel very _____","a":"tired","o":["headache","tired","medicine","today"]},{"k":"cloze","p":"You should take this _____","a":"medicine","o":["Adam","head","medicine","fast"]},{"k":"cloze","p":"You should rest and _____ water.","a":"drink","o":["drink","what's","take","hurts"]},{"k":"cloze","p":"I have a _____","a":"stomachache","o":["stomachache","tired","drink","headache"]},{"k":"cloze","p":"I have a _____","a":"cold","o":["cold","name","today","drink"]},{"k":"cloze","p":"Do you have a _____","a":"cough","o":["hurts","fast","cough","food"]},{"k":"cloze","p":"I ate fast _____","a":"food","o":["food","drink","rest","name"]}]},{"level":"A1.2","id":"t3_neighbors","title":"Meeting New Neighbors","q":[{"k":"cloze","p":"This box is too _____","a":"heavy","o":["supermarket","many","heavy","down"]},{"k":"cloze","p":"Can we _____ you?","a":"help","o":["help","going","live","morning"]},{"k":"cloze","p":"You have so many _____","a":"boxes","o":["boxes","moved","supermarket","morning"]},{"k":"cloze","p":"We are happy to _____","a":"help","o":["time","help","must","supermarket"]},{"k":"cloze","p":"How are you this _____","a":"morning","o":["apartment","going","morning","husband"]},{"k":"cloze","p":"How is it _____","a":"going","o":["going","happy","many","little"]},{"k":"cloze","p":"I am a little bit _____","a":"tired","o":["tired","must","many","yesterday"]},{"k":"cloze","p":"This is my _____ Sue.","a":"wife","o":["family","come","wife","going"]},{"k":"cloze","p":"Nice to _____ you, too.","a":"meet","o":["down","happy","meet","daughter"]},{"k":"cloze","p":"This is my _____ David.","a":"husband","o":["live","husband","morning","going"]},{"k":"cloze","p":"This is our _____ Tina.","a":"daughter","o":["daughter","moved","yesterday","wife"]},{"k":"cloze","p":"You must be the new _____","a":"family","o":["little","family","morning","want"]},{"k":"cloze","p":"Would you like to _____ in?","a":"come","o":["next","come","little","happy"]},{"k":"cloze","p":"Would you like to sit _____","a":"down","o":["down","moved","husband","happy"]},{"k":"cloze","p":"Do you want to _____ us?","a":"join","o":["join","invited","live","many"]},{"k":"cloze","p":"We are going to the _____","a":"supermarket","o":["happy","moved","supermarket","join"]}]},{"level":"A1.2","id":"t3_phone","title":"Making a Phone Call","q":[{"k":"def2term","p":"Repeat each sentence. Change only one word each time.","a":"Change one word","o":["never mind","Change one word","I tend to choose...","public transport"]},{"k":"term2def","p":"Change one word","a":"Repeat each sentence. Change only one word each time.","o":["Write and organize information about work or results.","Use your nose or mouth to take air in and out.","Repeat each sentence. Change only one word each time.","That is a sensible idea or reason."]},{"k":"cloze","p":"He is busy at _____","a":"work","o":["second","work","Same","Adam"]},{"k":"cloze","p":"Hold on a _____ please.","a":"second","o":["calling","John","second","Same"]},{"k":"cloze","p":"I am _____ to say hello.","a":"calling","o":["talk","wanted","calling","can't"]},{"k":"cloze","p":"As far as I _____","a":"remember","o":["brother","said","remember","perfect"]},{"k":"cloze","p":"Feel free to _____ whenever you","a":"come","o":["brother","come","John","can't"]},{"k":"cloze","p":"I need to _____ up now, but I will call","a":"hang","o":["sorry","John","hang","said"]},{"k":"cloze","p":"Hello, this is Adam. Can I _____ to John,","a":"talk","o":["call","busy","talk","work"]},{"k":"cloze","p":"Great. I am calling to say hello. I _____ please? to ask you a question.","a":"wanted","o":["wanted","waiting","busy","free"]},{"k":"cloze","p":"I am sorry, but John is _____","a":"away","o":["free","calling","away","hear"]},{"k":"cloze","p":"Are you free this _____ on a second, please.","a":"evening","o":["evening","hear","brother","can't"]},{"k":"cloze","p":"Yes, I am free _____ work. As far as I","a":"after","o":["connection","hear","after","talk"]},{"k":"cloze","p":"Hello, John! Is it a good time to _____ or are you busy now?","a":"talk","o":["talk","work","free","Adam"]},{"k":"cloze","p":"Same here! Thank you for _____ today.","a":"calling","o":["question","call","calling","come"]},{"k":"cloze","p":"Yes, now is _____ for me.","a":"perfect","o":["whenever","second","perfect","today"]},{"k":"cloze","p":"Why can't he _____ right now?","a":"talk","o":["talk","repeat","said","John"]},{"k":"cloze","p":"Was he _____ for you?","a":"waiting","o":["brother","hear","waiting","calling"]}]},{"level":"A1.2","id":"t3_restaurant","title":"At the Restaurant","q":[{"k":"cloze","p":"Hello, how can I _____ you?","a":"help","o":["help","grilled","course","fish"]},{"k":"cloze","p":"Hello, I would like a table for _____ please.","a":"four","o":["four","down","I'll","Paul"]},{"k":"cloze","p":"Of course. Please _____ me.","a":"follow","o":["Great","some","follow","love"]},{"k":"cloze","p":"Here is a table for _____","a":"four","o":["pass","four","chicken","menu"]},{"k":"cloze","p":"Could you give us the _____ please?","a":"menu","o":["menu","indeed","Wait","lemonade"]},{"k":"cloze","p":"Yes, of _____ Here you are.","a":"course","o":["came","course","back","chicken"]},{"k":"cloze","p":"Can I get you anything to _____","a":"drink","o":["drink","Paul","I'll","lasagna"]},{"k":"cloze","p":"Just _____ for me.","a":"water","o":["course","water","doesn't","chicken"]},{"k":"cloze","p":"I'll have a _____","a":"lemonade","o":["It's","cool","lemonade","enjoy"]},{"k":"cloze","p":"I'll have a _____","a":"milkshake","o":["glad","delicious","milkshake","fish"]},{"k":"cloze","p":"I'll have an _____ juice.","a":"orange","o":["orange","salad","water","glad"]},{"k":"cloze","p":"Great, I'll be right back. Are you _____ to order?","a":"ready","o":["fish","give","ready","salad"]},{"k":"cloze","p":"I'll have the grilled _____ and a salad.","a":"chicken","o":["dish","chicken","lasagna","orange"]},{"k":"cloze","p":"Would you like a _____ sir?","a":"starter","o":["tastes","starter","table","course"]},{"k":"cloze","p":"Yes, I'd like the vegetable _____","a":"soup","o":["soup","salad","It's","love"]},{"k":"cloze","p":"For starter, I'd like the vegetable soup. For the _____ course, I'd like the grilled fish.","a":"main","o":["four","main","back","I'll"]}]},{"level":"A1.2","id":"t3_shopping","title":"Shopping","q":[{"k":"cloze","p":"Hello! Can I _____ you?","a":"help","o":["help","return","show","Nice"]},{"k":"cloze","p":"Yes, please. Can you _____ me this","a":"show","o":["show","size","help","receipt"]},{"k":"cloze","p":"Of course. Do you _____ to try it on?","a":"want","o":["Visa","want","return","help"]},{"k":"cloze","p":"Yes, but is there a medium _____","a":"size","o":["want","size","made","need"]},{"k":"cloze","p":"Can I pay in _____ or by Visa?","a":"cash","o":["cash","course","return","show"]},{"k":"cloze","p":"Yes, it just _____","a":"arrived","o":["receipt","refund","arrived","show"]},{"k":"cloze","p":"Okay, but I need better _____ What is receipt? this made of?","a":"quality","o":["return","show","quality","Great"]},{"k":"cloze","p":"Of _____ Here you are.","a":"course","o":["course","something","made","size"]},{"k":"cloze","p":"How _____ is it?","a":"much","o":["fitting","Nice","much","return"]},{"k":"cloze","p":"If there is a problem, can I _____ this?","a":"return","o":["return","room","discount","made"]},{"k":"cloze","p":"It is 100 _____","a":"dollars","o":["Great","dollars","something","return"]},{"k":"cloze","p":"Hmm, okay. But it's too expensive. Do you have _____ cheaper? Do you have any","a":"something","o":["something","show","return","help"]},{"k":"cloze","p":"What is the return _____ offers?","a":"policy","o":["need","Nice","policy","it's"]},{"k":"cloze","p":"You can return it _____ 14 days.","a":"within","o":["arrived","better","within","problem"]},{"k":"cloze","p":"Yes, there is a discount _____","a":"today","o":["today","made","better","refund"]},{"k":"cloze","p":"Great. And can I get a _____","a":"refund","o":["problem","Tshirt","refund","better"]}]},{"level":"B1","id":"t4_expressions","title":"Expressions in Different Situations","q":[{"k":"cloze","p":"Expressions in _____ situations","a":"different","o":["phone","different","many","hear"]},{"k":"cloze","p":"I got a new _____","a":"phone","o":["look","told","phone","tell"]},{"k":"cloze","p":"Did you hear what _____","a":"happened","o":["absent","happened","lost","music"]},{"k":"cloze","p":"Tom lost his _____","a":"keys","o":["different","keys","news","manager"]},{"k":"cloze","p":"Did you hear the _____","a":"news","o":["news","happened","found","Look"]},{"k":"cloze","p":"We have no homework _____","a":"today","o":["today","listening","talking","won't"]},{"k":"cloze","p":"Guess what I just _____ out.","a":"found","o":["found","lost","believe","hear"]},{"k":"cloze","p":"Our teacher is _____ today.","a":"absent","o":["absent","hear","repeat","take"]},{"k":"cloze","p":"You won't believe what the _____ told me.","a":"manager","o":["manager","found","crowded","early"]},{"k":"cloze","p":"We can go home _____","a":"early","o":["early","found","paper","keys"]},{"k":"cloze","p":"Are you _____ to me?","a":"listening","o":["Guess","different","listening","times"]},{"k":"cloze","p":"I'm _____ to you.","a":"talking","o":["talking","tell","different","look"]},{"k":"cloze","p":"_____ at this! Look at this!","a":"Look","o":["told","Look","situations","keys"]},{"k":"cloze","p":"Let me repeat _____","a":"myself","o":["look","hear","myself","told"]},{"k":"cloze","p":"How many _____ do I have to tell you this?","a":"times","o":["times","Guess","paper","Look"]},{"k":"cloze","p":"You got a _____","a":"minute","o":["Look","take","minute","Guess"]}]},{"level":"B1","id":"t4_freetime","title":"Free Time & Hobbies","q":[{"k":"cloze","p":"I'm finally enjoying my _____ time.","a":"free","o":["free","exercise","goes","fridge"]},{"k":"cloze","p":"I love drawing, _____ and running.","a":"swimming","o":["window","swimming","park","hobbies"]},{"k":"cloze","p":"I usually ride my _____ in the park.","a":"bicycle","o":["bicycle","fridge","neighbors","longest"]},{"k":"cloze","p":"I sometimes go for a _____ there.","a":"walk","o":["exercise","walk","longest","enjoying"]},{"k":"cloze","p":"My friends and I often have _____ in the park.","a":"picnics","o":["neighbor","sounds","picnics","family"]},{"k":"cloze","p":"We play football and get _____ exercise.","a":"some","o":["kind","some","park","picnics"]},{"k":"cloze","p":"My family often _____ to the beach.","a":"goes","o":["park","goes","walk","exercise"]},{"k":"cloze","p":"I'd _____ to do that.","a":"love","o":["table","finally","love","yesterday"]},{"k":"cloze","p":"I'm feeling happy, but I'm a _____ tired.","a":"little","o":["goes","little","swimming","football"]},{"k":"cloze","p":"I cleaned my _____ yesterday.","a":"apartment","o":["watch","neighbors","apartment","microwave"]},{"k":"cloze","p":"The kitchen _____ the longest.","a":"took","o":["park","often","took","love"]},{"k":"cloze","p":"I cleaned the fridge, the _____ and the microwave.","a":"oven","o":["oven","take","tired","goes"]},{"k":"cloze","p":"I made my bed and _____ my wardrobe.","a":"organized","o":["longest","organized","swimming","Let's"]},{"k":"cloze","p":"I have a sofa, a chair, a _____ a lamp, and a TV.","a":"table","o":["though","table","walk","picnics"]},{"k":"cloze","p":"I also have a small _____ by the window.","a":"desk","o":["desk","friends","sofa","park"]},{"k":"cloze","p":"I take the _____ every day.","a":"stairs","o":["hobbies","Central","stairs","usually"]}]},{"level":"B1","id":"t4_team","title":"A New Team","q":[{"k":"def2term","p":"Use this when you do not know which of two things is true.","a":"I'm not sure whether","o":["weighs more than","across the street from","work-life balance","I'm not sure whether"]},{"k":"def2term","p":"Say this to tell someone that a small problem is OK.","a":"never mind","o":["never mind","experience","without a doubt","colleague"]},{"k":"def2term","p":"Use this when you feel completely sure about something.","a":"without a doubt","o":["higher salary","I know what you're thinking","without a doubt","colleague"]},{"k":"def2term","p":"Someone you work with.","a":"colleague","o":["colleague","talkative","traditional","deadline"]},{"k":"def2term","p":"Strong and healthy, especially because you exercise.","a":"in great shape","o":["talkative","in great shape","taking notes","deadline"]},{"k":"def2term","p":"Someone who is talkative likes to talk a lot.","a":"talkative","o":["talkative","job interview","never mind","public transport"]},{"k":"def2term","p":"Say this when you think you can guess someone's idea.","a":"I know what you're thinking","o":["I know what you're thinking","have a lot in common","within two minutes","less expensive than"]},{"k":"term2def","p":"I'm not sure whether","a":"Use this when you do not know which of two things is true.","o":["Say this when you decide to buy the first of the things you looked at.","Like many of the same things or share similar experiences.","Use this when you do not know which of two things is true.","Say this when you think you can guess someone's idea."]},{"k":"term2def","p":"never mind","a":"Say this to tell someone that a small problem is OK.","o":["Before two minutes pass, or just as they end.","Buses, trains, and other services that people can use to travel.","Made or done in a way people have known for a long time.","Say this to tell someone that a small problem is OK."]},{"k":"term2def","p":"without a doubt","a":"Use this when you feel completely sure about something.","o":["The latest time or date when you must finish something.","Get better at something I can do.","Use this when you feel completely sure about something.","Writing down important ideas so you can remember them."]},{"k":"term2def","p":"colleague","a":"Someone you work with.","o":["Is heavier than something else.","Finding it hard to wait calmly.","Get better at something I can do.","Someone you work with."]},{"k":"term2def","p":"in great shape","a":"Strong and healthy, especially because you exercise.","o":["Say this when you think you can guess someone's idea.","Use this when you feel completely sure about something.","Is heavier than something else.","Strong and healthy, especially because you exercise."]},{"k":"term2def","p":"talkative","a":"Someone who is talkative likes to talk a lot.","o":["Someone who is talkative likes to talk a lot.","Having a surface that feels uneven when you touch it.","A place where you can leave your car.","Costs less money than something else."]},{"k":"cloze","p":"My new _____ sits next to me.","a":"colleague","o":["never mind","higher salary","colleague","careless mistakes"]},{"k":"cloze","p":"My brother runs every day. He's _____.","a":"in great shape","o":["in great shape","rough","impatient","deadline"]},{"k":"cloze","p":"Ali is _____ when he's with friends.","a":"talkative","o":["talkative","work-life balance","impatient","taking notes"]},{"k":"cloze","p":"I get _____ when the line is long.","a":"impatient","o":["careless mistakes","leather","impatient","experience"]},{"k":"cloze","p":"I make _____ when I hurry.","a":"careless mistakes","o":["within two minutes","careless mistakes","parking space","impatient"]},{"k":"cloze","p":"Our manager has years of _____.","a":"experience","o":["experience","never mind","talkative","taking notes"]},{"k":"cloze","p":"We _____. We both love tennis and swimming.","a":"have a lot in common","o":["public transport","improve my skills","taking notes","have a lot in common"]}]},{"level":"B1","id":"t4_transport","title":"Transportation","q":[{"k":"def2term","p":"I arrived too late to get on my bus.","a":"missed my bus","o":["parking space","across the street from","missed my bus","I'm not sure whether"]},{"k":"def2term","p":"Moving very slowly or unable to move because there are so many cars.","a":"stuck in traffic","o":["stuck in traffic","deadline","ticket machine","taking notes"]},{"k":"def2term","p":"Leave a bus or train at a stop.","a":"get off","o":["higher salary","get off","less expensive than","in great shape"]},{"k":"def2term","p":"Buses, trains, and other services that people can use to travel.","a":"public transport","o":["higher salary","weighs more than","public transport","stuck in traffic"]},{"k":"def2term","p":"A place where you can leave your car.","a":"parking space","o":["in great shape","leather","parking space","get off"]},{"k":"def2term","p":"On the other side of the road from a place.","a":"across the street from","o":["impatient","within two minutes","job interview","across the street from"]},{"k":"def2term","p":"A machine you use to buy a ticket.","a":"ticket machine","o":["within two minutes","ticket machine","never mind","in great shape"]},{"k":"term2def","p":"missed my bus","a":"I arrived too late to get on my bus.","o":["I arrived too late to get on my bus.","Writing down important ideas so you can remember them.","The latest time or date when you must finish something.","A machine you use to buy a ticket."]},{"k":"term2def","p":"stuck in traffic","a":"Moving very slowly or unable to move because there are so many cars.","o":["The part of a store where you can buy things like chairs and tables.","Moving very slowly or unable to move because there are so many cars.","Say this when you think you can guess someone's idea.","Things you get wrong because you do not pay enough attention."]},{"k":"term2def","p":"get off","a":"Leave a bus or train at a stop.","o":["The latest time or date when you must finish something.","Before two minutes pass, or just as they end.","Leave a bus or train at a stop.","Buses, trains, and other services that people can use to travel."]},{"k":"term2def","p":"public transport","a":"Buses, trains, and other services that people can use to travel.","o":["Buses, trains, and other services that people can use to travel.","Say this to tell someone that a small problem is OK.","Use this when you feel completely sure about something.","A machine you use to buy a ticket."]},{"k":"term2def","p":"parking space","a":"A place where you can leave your car.","o":["Visit different parts of a place to see what is there.","A place where you can leave your car.","Finding it hard to wait calmly.","Is heavier than something else."]},{"k":"term2def","p":"across the street from","a":"On the other side of the road from a place.","o":["On the other side of the road from a place.","Say this when you think you can guess someone's idea.","Use this when you feel completely sure about something.","A place where you can leave your car."]},{"k":"cloze","p":"I _____ this morning.","a":"missed my bus","o":["higher salary","missed my bus","ticket machine","parking space"]},{"k":"cloze","p":"Our bus is _____.","a":"stuck in traffic","o":["I'm not sure whether","stuck in traffic","more space","job interview"]},{"k":"cloze","p":"We _____ the bus near the park.","a":"get off","o":["get off","improve my skills","without a doubt","impatient"]},{"k":"cloze","p":"I use _____ to get to work.","a":"public transport","o":["public transport","weighs more than","work-life balance","furniture section"]},{"k":"cloze","p":"I found a _____ near the office.","a":"parking space","o":["improve my skills","parking space","traditional","leather"]},{"k":"cloze","p":"The station is _____ the bank.","a":"across the street from","o":["improve my skills","work-life balance","job interview","across the street from"]},{"k":"cloze","p":"I bought my train ticket from the _____.","a":"ticket machine","o":["rough","parking space","ticket machine","improve my skills"]}]},{"level":"B1","id":"t4_weather","title":"Weather & Family","q":[{"k":"cloze","p":"It's a _____ day.","a":"sunny","o":["walking","today","sunny","don't"]},{"k":"cloze","p":"My favorite _____ is summer.","a":"season","o":["It's","much","season","weather"]},{"k":"cloze","p":"I enjoy walking when _____ sunny.","a":"it's","o":["today","it's","sisters","summer"]},{"k":"cloze","p":"I don't like _____ days.","a":"rainy","o":["nice","rainy","ourselves","forgot"]},{"k":"cloze","p":"The weather at home is _____ better.","a":"much","o":["much","ourselves","rainy","doctor"]},{"k":"cloze","p":"Are you the _____","a":"youngest","o":["outside","nice","youngest","ourselves"]},{"k":"cloze","p":"Like _____ like son!","a":"father","o":["father","time","sunny","Actually"]},{"k":"cloze","p":"I love my _____ so much.","a":"family","o":["family","favorite","doctor","weather"]},{"k":"cloze","p":"They are very _____ to me.","a":"close","o":["close","gets","father","outside"]},{"k":"cloze","p":"We spend a lot of _____ together.","a":"time","o":["It's","weather","time","prefer"]},{"k":"cloze","p":"They are very _____","a":"supportive","o":["ourselves","cold","supportive","days"]},{"k":"cloze","p":"We forgot to _____ about ourselves.","a":"talk","o":["talk","days","What's","engaged"]},{"k":"cloze","p":"I'm glad to _____ that!","a":"hear","o":["prefer","hear","today","rainy"]},{"k":"cloze","p":"Before it _____ cold.","a":"gets","o":["gets","ourselves","season","forgot"]},{"k":"cloze","p":"What's the _____ like today?","a":"weather","o":["favorite","great","weather","prefer"]},{"k":"cloze","p":"No, I don't, and I don't like _____ days.","a":"rainy","o":["rainy","sunny","warm","weather"]}]},{"level":"B1","id":"t4_whichbuy","title":"Which One Should I Buy","q":[{"k":"def2term","p":"Say this when you are surprised to meet someone in a place.","a":"I didn't expect to see you here","o":["I didn't expect to see you here","have a lot in common","I'll take the first one","across the street from"]},{"k":"def2term","p":"A material made from animal skin and used for bags, belts, and shoes.","a":"leather","o":["public transport","leather","traditional","more space"]},{"k":"def2term","p":"Visit different parts of a place to see what is there.","a":"look around","o":["leather","look around","traditional","work-life balance"]},{"k":"def2term","p":"Writing down important ideas so you can remember them.","a":"taking notes","o":["career opportunities","weighs more than","taking notes","improve my skills"]},{"k":"def2term","p":"Say this when you decide to buy the first of the things you looked at.","a":"I'll take the first one","o":["less expensive than","weighs more than","software company","I'll take the first one"]},{"k":"def2term","p":"Extra room to put things in.","a":"more space","o":["more space","get off","within two minutes","work-life balance"]},{"k":"def2term","p":"Small from one side to the other.","a":"narrow","o":["impatient","look around","narrow","public transport"]},{"k":"term2def","p":"I didn't expect to see you here","a":"Say this when you are surprised to meet someone in a place.","o":["Things you get wrong because you do not pay enough attention.","Say this when you are surprised to meet someone in a place.","Say this when you decide to buy the first of the things you looked at.","Having a surface that feels uneven when you touch it."]},{"k":"term2def","p":"leather","a":"A material made from animal skin and used for bags, belts, and shoes.","o":["Visit different parts of a place to see what is there.","Having enough time for both your job and your life outside work.","A material made from animal skin and used for bags, belts, and shoes.","Use this when you do not know which of two things is true."]},{"k":"term2def","p":"look around","a":"Visit different parts of a place to see what is there.","o":["Visit different parts of a place to see what is there.","Before two minutes pass, or just as they end.","Use this when you do not know which of two things is true.","Having a surface that feels uneven when you touch it."]},{"k":"term2def","p":"taking notes","a":"Writing down important ideas so you can remember them.","o":["Writing down important ideas so you can remember them.","I arrived too late to get on my bus.","Visit different parts of a place to see what is there.","On the other side of the road from a place."]},{"k":"term2def","p":"I'll take the first one","a":"Say this when you decide to buy the first of the things you looked at.","o":["A material made from animal skin and used for bags, belts, and shoes.","Say this when you decide to buy the first of the things you looked at.","Made or done in a way people have known for a long time.","Having enough time for both your job and your life outside work."]},{"k":"term2def","p":"more space","a":"Extra room to put things in.","o":["Extra room to put things in.","Get better at something I can do.","Writing down important ideas so you can remember them.","Is heavier than something else."]},{"k":"cloze","p":"I like this brown _____ backpack.","a":"leather","o":["work-life balance","rough","leather","traditional"]},{"k":"cloze","p":"Let's _____ before we buy a bag.","a":"look around","o":["look around","weighs more than","missed my bus","traditional"]},{"k":"cloze","p":"This notebook is good for _____.","a":"taking notes","o":["narrow","taking notes","traditional","experience"]},{"k":"cloze","p":"I like both bags, but _____.","a":"I'll take the first one","o":["career opportunities","job interview","have a lot in common","I'll take the first one"]},{"k":"cloze","p":"The purple pencil case has _____ inside.","a":"more space","o":["taking notes","more space","get off","never mind"]},{"k":"cloze","p":"The _____ ruler fits in my pencil case.","a":"narrow","o":["narrow","higher salary","get off","work-life balance"]},{"k":"cloze","p":"The glass lunch box _____ the plastic one.","a":"weighs more than","o":["traditional","weighs more than","look around","rough"]}]},{"level":"B2","id":"t5_bakery","title":"The Bakery Deal","q":[{"k":"def2term","p":"A business arrangement in which a company allows another person or business to use its name, products, and","a":"Franchise","o":["Franchise","response","numerous","Limited mobility"]},{"k":"def2term","p":"Officially enforceable by law, so the people or organisations involved are required to follow the agreement.","a":"Legally binding","o":["Lose its identity","Legally binding","a strong presence","tourism sector"]},{"k":"def2term","p":"To end a disagreement by finding a solution that each side can accept, even if neither side gets everything it wanted.","a":"Reach a compromise","o":["Reach a compromise","Franchise","it turns out that","as far as I can tell"]},{"k":"def2term","p":"Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","a":"Public pressure","o":["Public pressure","elsewhere","spiritual atmosphere","Legally binding"]},{"k":"def2term","p":"A formal written request, usually signed by many people, asking an organisation or authority to do something or","a":"Petition","o":["response","apparently","Petition","Provided that"]},{"k":"def2term","p":"Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance.","a":"Limited mobility","o":["investment","Limited mobility","Legally binding","apparently"]},{"k":"def2term","p":"An expression used when someone changes their mind after thinking about a decision again.","a":"On second thought","o":["On second thought","As far as you're concerned","development scheme","as far as I can tell"]},{"k":"term2def","p":"Franchise","a":"A business arrangement in which a company allows another person or business to use its name, products, and","o":["A business arrangement in which a company allows another person or business to use its name, products, and","To stop having the special qualities or character that make a place, organisation, or thing different from others.","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","An expression used to refer to someone's opinion, attitude, or view of a particular situation."]},{"k":"term2def","p":"Legally binding","a":"Officially enforceable by law, so the people or organisations involved are required to follow the agreement.","o":["A phrase meaning 'only if'; it introduces a condition that must be met for something else to happen.","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","Officially enforceable by law, so the people or organisations involved are required to follow the agreement.","Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance."]},{"k":"term2def","p":"Reach a compromise","a":"To end a disagreement by finding a solution that each side can accept, even if neither side gets everything it wanted.","o":["To end a disagreement by finding a solution that each side can accept, even if neither side gets everything it wanted.","A business arrangement in which a company allows another person or business to use its name, products, and","A formal written request, usually signed by many people, asking an organisation or authority to do something or","To stop having the special qualities or character that make a place, organisation, or thing different from others."]},{"k":"term2def","p":"Public pressure","a":"Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","o":["An expression used when someone changes their mind after thinking about a decision again.","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","A formal written request, usually signed by many people, asking an organisation or authority to do something or","A special feeling in a place connected with religion or important questions about life."]},{"k":"term2def","p":"Petition","a":"A formal written request, usually signed by many people, asking an organisation or authority to do something or","o":["A group of people who make decisions and organise local services for a town or area.","A formal written request, usually signed by many people, asking an organisation or authority to do something or","Officially enforceable by law, so the people or organisations involved are required to follow the agreement.","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take"]},{"k":"term2def","p":"Limited mobility","a":"Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance.","o":["Used when something seems true or when other people have told you it is true.","A way of looking or being that makes people notice someone or something.","An expression used to refer to someone's opinion, attitude, or view of a particular situation.","Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance."]},{"k":"cloze","p":"She is thinking about buying a _____ because she wants to run her own business.","a":"franchise","o":["council","franchise","Limited mobility","numerous"]},{"k":"cloze","p":"The agreement becomes _____ once both sides have signed it.","a":"legally binding","o":["legally binding","Lose its identity","council","Limited mobility"]},{"k":"cloze","p":"The company changed its policy after facing _____.","a":"public pressure","o":["Couldn't care less","tourism sector","public pressure","a strong presence"]},{"k":"cloze","p":"A group of residents started a _____ to stop the local park from closing.","a":"petition","o":["petition","enthusiastic","tourism sector","investment"]},{"k":"cloze","p":"The building has a lift for visitors with _____.","a":"limited mobility","o":["limited mobility","generate enthusiasm","Petition","Couldn't care less"]},{"k":"cloze","p":"I was going to book the later flight, but _____, the morning one is more convenient.","a":"on second thought","o":["Provided that","on second thought","Lose its identity","a strong presence"]},{"k":"cloze","p":"I _____ about the brand; I just want something reliable.","a":"couldn't care less","o":["couldn't care less","Legally binding","it turns out that","agony"]}]},{"level":"B2","id":"t5_competition","title":"School Competition","q":[{"k":"cloze","p":"Can I join the _____","a":"competition","o":["competition","learn","work","wear"]},{"k":"cloze","p":"You are allowed to _____","a":"join","o":["join","robot","dream","haven't"]},{"k":"cloze","p":"You need _____ to join.","a":"permission","o":["permission","work","first","building"]},{"k":"cloze","p":"You must read the _____ carefully.","a":"instructions","o":["move","robot","instructions","every"]},{"k":"cloze","p":"You must _____ the rules.","a":"follow","o":["dangerous","become","follow","time"]},{"k":"cloze","p":"You must _____ your tools.","a":"check","o":["check","engineer","robot","mustn't"]},{"k":"cloze","p":"Do I have to wear _____ glasses?","a":"safety","o":["safety","robot","improve","need"]},{"k":"cloze","p":"Remember to _____ them.","a":"wear","o":["instructions","make","wear","hope"]},{"k":"cloze","p":"You are not allowed to use _____ tools.","a":"some","o":["rules","make","some","permission"]},{"k":"cloze","p":"You mustn't use _____ tools.","a":"dangerous","o":["make","want","dangerous","help"]},{"k":"cloze","p":"That's _____ the rules.","a":"against","o":["building","against","engineer","want"]},{"k":"cloze","p":"My dream is to _____ an engineer.","a":"become","o":["hard","become","follow","make"]},{"k":"cloze","p":"My goal is to make a _____ that works well.","a":"robot","o":["wear","working","robot","glasses"]},{"k":"cloze","p":"I want to improve my _____ skills.","a":"drawing","o":["robot","drawing","engineer","follow"]},{"k":"cloze","p":"I plan to draw my _____ design first.","a":"robot","o":["robot","hard","become","trying"]},{"k":"cloze","p":"I need to practice _____ small parts.","a":"building","o":["building","tools","time","mustn't"]}]},{"level":"B2","id":"t5_leadership","title":"Leadership","q":[{"k":"cloze","p":"in the _____ run","a":"long","o":["long","Congratulations","faced","usually"]},{"k":"cloze","p":"Congratulations on your _____ I R","a":"promotion","o":["promotion","Exactly","more","company"]},{"k":"cloze","p":"A little, but I'm also optimistic. I believe I'm _____ of solving problems and helping S","a":"capable","o":["capable","There's","employees","large"]},{"k":"cloze","p":"That's excellent. As far as I'm concerned you've _____ been one of the most reliable S","a":"always","o":["After","leader","always","generous"]},{"k":"cloze","p":"That actually _____ like an advantage.","a":"sounds","o":["another","leader","sounds","accurate"]},{"k":"cloze","p":"That's _____ There's no point in S","a":"true","o":["solving","true","However","enough"]},{"k":"cloze","p":"Diversity usually _____ a company R","a":"helps","o":["helps","privately","Exactly","role"]},{"k":"cloze","p":"So, what did you do? _____","a":"improve","o":["Exactly","improve","each","lying"]},{"k":"cloze","p":"I spoke to him _____ The thing is, I S","a":"privately","o":["people","often","privately","plays"]},{"k":"cloze","p":"So what's your _____ priority?","a":"first","o":["first","carefully","another","Communication"]},{"k":"cloze","p":"First, I need to _____ everyone's S","a":"assess","o":["assess","each","always","make"]},{"k":"cloze","p":"That happens more _____ than people think.","a":"often","o":["That's","before","often","Exactly"]},{"k":"cloze","p":"I think so. Making accurate decisions is _____ A manager shouldn't make an S","a":"essential","o":["company","essential","long","people"]},{"k":"cloze","p":"Exactly. Many managers _____ people R","a":"judge","o":["make","judge","advantage","successful"]},{"k":"cloze","p":"Did you fire him? too _____","a":"quickly","o":["what's","advantage","quickly","After"]},{"k":"cloze","p":"No. I decided to _____ him another S","a":"give","o":["continues","give","assess","lying"]}]},{"level":"B2","id":"t5_stress","title":"Managing Stress","q":[{"k":"def2term","p":"C. Complete the missing word","a":"shift their attention away from","o":["shift their attention away from","Legally binding","On second thought","Lose its identity"]},{"k":"def2term","p":"C. Complete the missing word","a":"paid off","o":["a strong presence","throughout the year","paid off","decent"]},{"k":"def2term","p":"D. Correct the mistakes - Sample answers","a":"response","o":["Provided that","response","investment","development scheme"]},{"k":"def2term","p":"agony. 2. We left because it was a nasty place with unhygienic","a":"agony","o":["paid off","Limited mobility","agony","decent"]},{"k":"def2term","p":"expression. 3. The prison was known for its harsh and unpleasant","a":"She hid her emotional agony behind a calm","o":["As far as you're concerned","Heading in the right direction","She hid her emotional agony behind a calm","as far as I can tell"]},{"k":"term2def","p":"shift their attention away from","a":"C. Complete the missing word","o":["Many; a large number of people or things.","In another place or to another place.","C. Complete the missing word","D. Correct the mistakes - Sample answers"]},{"k":"term2def","p":"paid off","a":"C. Complete the missing word","o":["C. Complete the missing word","Many; a large number of people or things.","From what I know or have noticed.","Good enough for what someone needs."]},{"k":"term2def","p":"response","a":"D. Correct the mistakes - Sample answers","o":["Making progress towards the result or goal that is wanted.","A plan to build new things or improve a place.","D. Correct the mistakes - Sample answers","During all parts of the year, in every season."]},{"k":"term2def","p":"agony","a":"agony. 2. We left because it was a nasty place with unhygienic","o":["agony. 2. We left because it was a nasty place with unhygienic","Making progress towards the result or goal that is wanted.","A way of looking or being that makes people notice someone or something.","A special feeling in a place connected with religion or important questions about life."]},{"k":"term2def","p":"She hid her emotional agony behind a calm","a":"expression. 3. The prison was known for its harsh and unpleasant","o":["expression. 3. The prison was known for its harsh and unpleasant","A plan to build new things or improve a place.","To repair something old and make it look or work as it did before.","agony. 2. We left because it was a nasty place with unhygienic"]},{"k":"cloze","p":"He was in _____ after injuring his back.","a":"agony","o":["agony","pipe organ","Legally binding","generate enthusiasm"]}]},{"level":"B2","id":"t5_town","title":"A Town Facing Change","q":[{"k":"def2term","p":"A plan to build new things or improve a place.","a":"development scheme","o":["Public pressure","elsewhere","development scheme","paid off"]},{"k":"def2term","p":"Money used to help a business or place grow and improve.","a":"investment","o":["spiritual atmosphere","investment","decent","paid off"]},{"k":"def2term","p":"In another place or to another place.","a":"elsewhere","o":["elsewhere","response","council","tourism sector"]},{"k":"def2term","p":"Good enough for what someone needs.","a":"decent","o":["generate enthusiasm","elsewhere","decent","tourism sector"]},{"k":"def2term","p":"The businesses and jobs that provide services for people visiting a place.","a":"tourism sector","o":["restore","tourism sector","a strong presence","elsewhere"]},{"k":"def2term","p":"Many; a large number of people or things.","a":"numerous","o":["numerous","paid off","spiritual atmosphere","Provided that"]},{"k":"def2term","p":"During all parts of the year, in every season.","a":"throughout the year","o":["council","throughout the year","spiritual atmosphere","pipe organ"]},{"k":"term2def","p":"development scheme","a":"A plan to build new things or improve a place.","o":["Making progress towards the result or goal that is wanted.","Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance.","A way of looking or being that makes people notice someone or something.","A plan to build new things or improve a place."]},{"k":"term2def","p":"investment","a":"Money used to help a business or place grow and improve.","o":["Partly; true or possible in some ways, but not completely.","Money used to help a business or place grow and improve.","Used when you find out that something is true, often to your surprise.","The businesses and jobs that provide services for people visiting a place."]},{"k":"term2def","p":"elsewhere","a":"In another place or to another place.","o":["Partly; true or possible in some ways, but not completely.","In another place or to another place.","D. Correct the mistakes - Sample answers","Making progress towards the result or goal that is wanted."]},{"k":"term2def","p":"decent","a":"Good enough for what someone needs.","o":["Many; a large number of people or things.","Good enough for what someone needs.","C. Complete the missing word","In another place or to another place."]},{"k":"term2def","p":"tourism sector","a":"The businesses and jobs that provide services for people visiting a place.","o":["A plan to build new things or improve a place.","During all parts of the year, in every season.","Used when you find out that something is true, often to your surprise.","The businesses and jobs that provide services for people visiting a place."]},{"k":"term2def","p":"numerous","a":"Many; a large number of people or things.","o":["In another place or to another place.","Many; a large number of people or things.","During all parts of the year, in every season.","Making progress towards the result or goal that is wanted."]},{"k":"cloze","p":"The _____ includes new homes and a bus station.","a":"development scheme","o":["enthusiastic","development scheme","numerous","Limited mobility"]},{"k":"cloze","p":"The town needs _____ to create better jobs.","a":"investment","o":["investment","generate enthusiasm","apparently","tourism sector"]},{"k":"cloze","p":"Many young people moved _____ to find work.","a":"elsewhere","o":["council","agony","elsewhere","numerous"]},{"k":"cloze","p":"Young people need _____ jobs with fair pay.","a":"decent","o":["generate enthusiasm","decent","development scheme","Franchise"]},{"k":"cloze","p":"The _____ provides work for many local families.","a":"tourism sector","o":["tourism sector","a strong presence","throughout the year","On second thought"]},{"k":"cloze","p":"The plan could create _____ jobs in the town.","a":"numerous","o":["generate enthusiasm","elsewhere","numerous","Provided that"]},{"k":"cloze","p":"The resort welcomes visitors _____.","a":"throughout the year","o":["investment","restore","throughout the year","pipe organ"]}]}]</script>
+<script>(function(){
+'use strict';
+var DATA = JSON.parse(document.getElementById('DATA').textContent);
+var LEVELS = ['A1.1','A1.2','A2.1','A2.2','B1','B2'];
+var $ = function(s){ return document.querySelector(s); };
+
+/* ------------------------------------------------------------------ state */
+var S = {
+  level:'A2.1', fileId:null, mode:'choose', steps:6,
+  names:['Team A','Team B'],
+  turn:0, q:null, locked:false, bag:[], winner:-1, sound:true, phase:'home'
+};
+var TEAMS = [];
+
+function filesOfLevel(lv){ return DATA.filter(function(f){ return f.level===lv; }); }
+function fileById(id){ for(var i=0;i<DATA.length;i++) if(DATA[i].id===id) return DATA[i]; return null; }
+
+function newTeams(){
+  TEAMS = [0,1].map(function(i){
+    return { i:i, name:S.names[i], color: i? '#4ec9c0':'#e8b04b', dark: i? '#2a8f88':'#a97c22',
+      prog:0, correct:0, wrong:0, phase:0, mode:'idle', animT:0, animDur:0, p0:0, p1:0,
+      jumpF:0, air:0, dust:[], stepAcc:0, speed:0 };
+  });
+}
+
+/* ------------------------------------------------------------------ audio */
+var SFX = (function(){
+  var ac=null, master=null, muted=false;
+  function ensure(){
+    if(ac) { if(ac.state==='suspended') ac.resume(); return true; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    try{ ac = new AC(); }catch(e){ return false; }
+    master = ac.createGain(); master.gain.value = 0.85; master.connect(ac.destination);
+    return true;
+  }
+  function now(){ return ac.currentTime; }
+  function tone(o){
+    if(!ensure()||muted) return;
+    var t0 = now() + (o.at||0);
+    var osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type||'sine';
+    osc.frequency.setValueAtTime(o.f, t0);
+    if(o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2), t0 + (o.dur||0.15));
+    var vol = o.vol==null?0.25:o.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + (o.attack||0.006));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (o.dur||0.15));
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + (o.dur||0.15) + 0.02);
+  }
+  var noiseBuf = null;
+  function noise(o){
+    if(!ensure()||muted) return;
+    if(!noiseBuf){
+      noiseBuf = ac.createBuffer(1, ac.sampleRate*0.5, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    var t0 = now() + (o.at||0);
+    var src = ac.createBufferSource(); src.buffer = noiseBuf;
+    var f = ac.createBiquadFilter(); f.type = o.filter||'bandpass';
+    f.frequency.setValueAtTime(o.f0||900, t0);
+    if(o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t0 + (o.dur||0.1));
+    f.Q.value = o.q||1.1;
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(o.vol==null?0.2:o.vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (o.dur||0.1));
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0); src.stop(t0 + (o.dur||0.1) + 0.02);
+  }
+  return {
+    state:function(){ return ac? ac.state : 'none'; },
+    unlock:function(){ ensure(); },
+    setMuted:function(m){ muted=m; },
+    tap:function(){ tone({f:760, f2:980, type:'triangle', dur:0.07, vol:0.16}); },
+    foot:function(v){
+      noise({f0:1500, f1:600, dur:0.045, vol:0.09*(v||1), filter:'bandpass', q:0.9});
+      tone({f:120, f2:70, type:'sine', dur:0.05, vol:0.07*(v||1)});
+    },
+    jump:function(){ tone({f:320, f2:760, type:'sine', dur:0.20, vol:0.24}); noise({f0:500,f1:1800,dur:0.12,vol:0.05}); },
+    land:function(){ noise({f0:800, f1:200, dur:0.09, vol:0.13, filter:'lowpass'}); tone({f:90, f2:60, type:'sine', dur:0.09, vol:0.12}); },
+    correct:function(){
+      [523.25, 659.25, 783.99].forEach(function(f,i){ tone({f:f, type:'triangle', dur:0.16, vol:0.22, at:i*0.075}); });
+      tone({f:1046.5, type:'sine', dur:0.22, vol:0.10, at:0.23});
+    },
+    wrong:function(){
+      tone({f:220, f2:96, type:'sawtooth', dur:0.34, vol:0.16});
+      tone({f:110, f2:70, type:'square', dur:0.28, vol:0.09, at:0.02});
+      noise({f0:420, f1:120, dur:0.26, vol:0.12, filter:'lowpass'});
+    },
+    finish:function(){
+      var n=[523.25,659.25,783.99,1046.5];
+      n.forEach(function(f,i){ tone({f:f, type:'triangle', dur:i===3?0.55:0.18, vol:0.24, at:i*0.12}); });
+      tone({f:1568, type:'sine', dur:0.5, vol:0.1, at:0.42});
+      noise({f0:600, f1:2400, dur:0.9, vol:0.09, filter:'bandpass', q:0.6});
+      noise({f0:1800, f1:900, dur:0.9, vol:0.07, at:0.12});
+    }
+  };
+})();
+
+var sndEl = null;
+var sndTimer = 0;
+function pulseSound(){
+  if(!sndEl) return;
+  sndEl.classList.add('on');
+  clearTimeout(sndTimer);
+  sndTimer = setTimeout(function(){ sndEl.classList.remove('on'); }, 150);
+}
+
+/* ------------------------------------------------------------------ canvas */
+var cv = $('#cv'), ctx = cv.getContext('2d');
+var W = 0, H = 0, DPR = 1;
+function resize(){
+  var r = cv.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', function(){ resize(); });
+
+function easeOut(k){ return 1 - Math.pow(1-k, 3); }
+function easeIn(k){ return k*k; }
+
+var lastT = 0;
+function frame(ts){
+  var dt = lastT ? Math.min(0.05, (ts-lastT)/1000) : 0.016;
+  lastT = ts;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function hurdleFracs(){
+  var out=[];
+  for(var i=0;i<S.steps;i++) out.push((i+0.5)/S.steps);
+  return out;
+}
+
+function update(dt){
+  if(!TEAMS.length) return;
+  for(var i=0;i<TEAMS.length;i++){
+    var t = TEAMS[i];
+    if(t.mode==='run' || t.mode==='stumble'){
+      t.animT += dt;
+      var k = Math.min(1, t.animT/Math.max(0.001,t.animDur));
+      var e = t.mode==='run' ? easeOut(k) : easeIn(k);
+      t.prog = t.p0 + (t.p1-t.p0)*e;
+      var rate = t.mode==='run' ? 15 : 7;
+      t.phase += dt*rate;
+      t.speed = (t.p1-t.p0)*rate;
+      if(t.mode==='run'){
+        t.stepAcc += dt*7.4;
+        if(t.stepAcc >= 1){
+          t.stepAcc -= 1;
+          SFX.foot(0.75);
+          spawnDust(t, 2, 0.5);
+        }
+      }
+      if(k>=1){
+        t.mode = 'idle';
+        t.phase = 0;
+        t.speed = 0;
+      }
+    }
+    // hurdle jump: airborne exactly while crossing a hurdle
+    var jf = 0;
+    if(t.mode==='run' || t.mode==='stumble'){
+      var hf = hurdleFracs(), w = 0.030;
+      for(var j=0;j<hf.length;j++){
+        var d = Math.abs(t.prog - hf[j]);
+        if(d <= w) jf = Math.sin(Math.PI*0.5*(1 - d/w));
+      }
+    }
+    t.jumpF = jf;
+    if(jf > 0.02 && !t.air){
+      t.air = 1;
+      SFX.jump(); pulseSound();
+    } else if(jf <= 0.02 && t.air){
+      t.air = 0;
+      SFX.land(); pulseSound();
+      spawnDust(t, 6, 1);
+    }
+    if(t.mode==='win'){
+      t.phase += dt*3.2;
+    }
+    // dust
+    for(var d=t.dust.length-1; d>=0; d--){
+      var p = t.dust[d];
+      p.t += dt;
+      p.x += p.vx*dt; p.y += p.vy*dt;
+      p.vy += 240*dt;
+      if(p.t > p.life) t.dust.splice(d,1);
+    }
+  }
+}
+
+function spawnDust(t, n, power){
+  for(var i=0;i<n;i++){
+    t.dust.push({ x: (Math.random()-0.6)*10, y:0, vx:(Math.random()-0.5)*70*power, vy:-Math.random()*60*power,
+      t:0, life:0.35+Math.random()*0.25, r: 1.6+Math.random()*2.2 });
+  }
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+  if(!W || !H) return;
+  ctx.clearRect(0,0,W,H);
+  var laneH = H/TEAMS.length;
+  for(var i=0;i<TEAMS.length;i++){
+    drawLane(TEAMS[i], i*laneH, laneH);
+  }
+}
+
+function laneGeom(team, top, h){
+  var padX = Math.max(44, Math.min(64, W*0.05));
+  var x0 = padX, x1 = W - padX - 18;
+  return {
+    top:top, h:h,
+    groundY: top + h*0.74,
+    x0:x0, x1:x1,
+    runnerH: Math.max(42, Math.min(h*0.66, 132))
+  };
+}
+
+function xFor(g, prog){ return g.x0 + (g.x1-g.x0)*Math.max(0,Math.min(1,prog)); }
+
+function drawLane(t, top, h){
+  var g = laneGeom(t, top, h);
+  var sky = ctx.createLinearGradient(0, top, 0, g.groundY);
+  sky.addColorStop(0, t.i? '#10222b' : '#1a2436');
+  sky.addColorStop(1, t.i? '#0d1b23' : '#111a2a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, top, W, g.groundY-top);
+
+  // hills
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, g.groundY);
+  for(var x=0; x<=W; x+=8){
+    var y = g.groundY - h*0.16 - Math.sin((x*0.011) + (t.i?1.7:0.4) + t.prog*0.6)*h*0.07
+            - Math.sin(x*0.031 + 1.1)*h*0.035;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W, g.groundY);
+  ctx.closePath();
+  ctx.fillStyle = t.i? '#16303a' : '#1e2a44';
+  ctx.fill();
+  ctx.restore();
+
+  // crowd strip along the horizon
+  ctx.save();
+  var cy0 = g.groundY - h*0.13;
+  var ccol = t.i? 'rgba(78,201,192,.20)' : 'rgba(232,176,75,.20)';
+  ctx.fillStyle = ccol;
+  for(var cx=6; cx<W; cx+=14){
+    var bob2 = Math.sin(cx*0.7 + (t.i?1:0))*2;
+    ctx.beginPath(); ctx.arc(cx, cy0 + bob2, 3.1, 0, 6.2832); ctx.fill();
+    ctx.fillRect(cx-3.2, cy0 + 3 + bob2, 6.4, 9);
+  }
+  ctx.fillStyle = 'rgba(8,17,28,.55)';
+  ctx.fillRect(0, cy0 + 12, W, h*0.02);
+  ctx.restore();
+
+  // track band
+  var trkTop = g.groundY - 2;
+  var trkGrad = ctx.createLinearGradient(0, trkTop, 0, top+h);
+  trkGrad.addColorStop(0, '#22303f');
+  trkGrad.addColorStop(1, '#16212d');
+  ctx.fillStyle = trkGrad;
+  ctx.fillRect(0, trkTop, W, top+h-trkTop);
+  // running surface line
+  ctx.strokeStyle = 'rgba(216,169,75,.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(g.x0-8, g.groundY+0.5); ctx.lineTo(g.x1+14, g.groundY+0.5); ctx.stroke();
+
+  // lane ticks + metre labels
+  ctx.font = '600 ' + Math.max(9, Math.min(12, h*0.075)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.textAlign = 'center';
+  for(var i=0;i<=S.steps;i++){
+    var fx = g.x0 + (g.x1-g.x0)*(i/S.steps);
+    ctx.strokeStyle = 'rgba(255,255,255,.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(fx, g.groundY+2); ctx.lineTo(fx, g.groundY+ h*0.10); ctx.stroke();
+    if(i>0 && i<S.steps){
+      ctx.fillStyle = 'rgba(147,167,191,.5)';
+      ctx.fillText((i*10)+' m', fx, g.groundY + h*0.175);
+    }
+  }
+
+  // hurdles
+  var hf = hurdleFracs();
+  for(var k=0;k<hf.length;k++){
+    var hx = xFor(g, hf[k]);
+    drawHurdle(hx, g.groundY, h, t.color);
+  }
+
+  // finish gate
+  drawFinish(g, h, t);
+
+  // dust behind runner
+  var rx = xFor(g, t.prog);
+  for(var d=0; d<t.dust.length; d++){
+    var p = t.dust[d];
+    var a = 1 - p.t/p.life;
+    ctx.globalAlpha = Math.max(0, a*0.5);
+    ctx.fillStyle = '#cbd8e6';
+    ctx.beginPath(); ctx.arc(rx + p.x, g.groundY + p.y, p.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // runner
+  var jumpH = h*0.34;
+  var jy = (t.jumpF||0) * jumpH;
+  // shadow
+  ctx.save();
+  ctx.globalAlpha = 0.30 * (1 - Math.min(0.75, jy/(jumpH*1.1)));
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(rx, g.groundY+2, g.runnerH*0.30, g.runnerH*0.075, 0, 0, 6.2832);
+  ctx.fill();
+  ctx.restore();
+
+  var mode = (t.jumpF>0.06) ? 'jump' : (t.mode==='idle' && t.prog>0 ? 'idle' : t.mode);
+  drawRunner(rx, g.groundY - jy, g.runnerH, t, mode);
+
+
+  // ---- lane header: name chip + distance + progress bar ----
+  var fsN = Math.max(11, Math.min(16, h*0.095));
+  var fsD = Math.max(10, Math.min(13, h*0.078));
+  ctx.font = '800 ' + fsN + 'px "Segoe UI",Arial,sans-serif';
+  var nameTxt = t.name.toUpperCase();
+  var nameW = ctx.measureText(nameTxt).width;
+  var meters = t.prog*S.steps*10;
+  var distTxt = '  ' + (Math.round(meters*10)/10).toFixed(1) + ' / ' + (S.steps*10) + ' m';
+  ctx.font = '700 ' + fsD + 'px "Segoe UI",Arial,sans-serif';
+  var distW = ctx.measureText(distTxt).width;
+  var chipW = nameW + distW + 22;
+  var chipH = fsN + 12;
+  var chipX = 10, chipY = top + 8;
+  ctx.save();
+  ctx.globalAlpha = 0.72;
+  ctx.fillStyle = '#08111c';
+  roundRect(chipX, chipY, chipW, chipH, chipH/2); ctx.fill();
+  ctx.restore();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + fsN + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillStyle = t.color;
+  ctx.fillText(nameTxt, chipX + 11, chipY + chipH/2 + 0.5);
+  ctx.font = '700 ' + fsD + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillStyle = 'rgba(245,236,220,.8)';
+  ctx.fillText(distTxt, chipX + 11 + nameW, chipY + chipH/2 + 0.5);
+  ctx.textBaseline = 'alphabetic';
+
+  // progress bar
+  var bw = Math.max(90, Math.min(210, W*0.26)), bh = 5;
+  var bx = chipX + 3, by = chipY + chipH + 5;
+  ctx.fillStyle = 'rgba(255,255,255,.13)';
+  roundRect(bx, by, bw, bh, 3); ctx.fill();
+  ctx.fillStyle = t.color;
+  roundRect(bx, by, Math.max(2,bw*t.prog), bh, 3); ctx.fill();
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function drawHurdle(x, gy, h, color){
+  var hh = Math.max(13, h*0.15);
+  ctx.strokeStyle = '#b9c6d4';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(x-9, gy); ctx.lineTo(x-4, gy-hh);
+  ctx.moveTo(x+9, gy); ctx.lineTo(x+4, gy-hh);
+  ctx.stroke();
+  var bw = 22, seg = 5.5;
+  for(var i=0;i<4;i++){
+    ctx.fillStyle = (i%2===0)? '#f2f4f7' : '#d8503f';
+    ctx.fillRect(x-bw/2 + i*seg, gy-hh-4, seg, 5);
+  }
+  ctx.fillStyle = color;
+  ctx.fillRect(x-bw/2-1, gy-hh-5.5, bw+2, 1.6);
+}
+
+function drawFinish(g, h, t){
+  var x = g.x1 + 4;
+  var postH = h*0.40;
+  ctx.strokeStyle = '#dfe6ee';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(x, g.groundY); ctx.lineTo(x, g.groundY-postH);
+  ctx.moveTo(x+22, g.groundY); ctx.lineTo(x+22, g.groundY-postH);
+  ctx.stroke();
+  var cw = 22, cell = cw/4;
+  for(var r=0;r<4;r++) for(var c=0;c<4;c++){
+    ctx.fillStyle = ((r+c)%2===0) ? '#f2f2f2' : '#20242a';
+    ctx.fillRect(x + c*cell, g.groundY-postH + r*cell, cell, cell);
+  }
+  for(var i=0;i<4;i++){
+    ctx.fillStyle = i%2? 'rgba(255,255,255,.8)':'rgba(20,25,32,.9)';
+    ctx.fillRect(g.x1+2, g.groundY - i*4, 26, 4);
+  }
+}
+
+function drawRunner(x, gy, h, t, mode){
+  var u = h/100;               // 100 units tall figure
+  var ph = t.phase;
+  var bob = 0, lean = 0.12;
+  var thighF = 0.15, kneeF = 0.15, thighB = -0.15, kneeB = 0.15;
+  var armF = 0.25, elbF = 1.30, armB = -0.25, elbB = 1.30;
+
+  if(mode==='idle'){
+    var idle = Math.sin(performance.now()/700 + t.i*1.7);
+    bob = idle*0.9;
+    thighF = 0.14; kneeF = 0.10; thighB = -0.14; kneeB = 0.10;
+    armF = 0.16 + idle*0.05; elbF = 0.45; armB = -0.16 - idle*0.05; elbB = 0.45;
+    lean = 0.06;
+  } else if(mode==='run'){
+    var s1 = Math.sin(ph), c1 = Math.cos(ph);
+    thighF = 0.62*s1;  kneeF = 0.30 + 0.95*Math.max(0, -s1);
+    thighB = 0.62*Math.sin(ph+Math.PI); kneeB = 0.30 + 0.95*Math.max(0, -Math.sin(ph+Math.PI));
+    armF = -0.75*s1;  elbF = 1.35;
+    armB = -0.75*Math.sin(ph+Math.PI); elbB = 1.35;
+    bob = -Math.abs(s1)*1.8;
+    lean = 0.20;
+  } else if(mode==='jump'){
+    thighF = 1.15; kneeF = 1.55;
+    thighB = -0.55; kneeB = 1.15;
+    armF = 2.05; elbF = 0.45;
+    armB = 1.75; elbB = 0.55;
+    lean = 0.10; bob = -1.0;
+  } else if(mode==='stumble'){
+    thighF = 0.85; kneeF = 0.35;
+    thighB = -0.35; kneeB = 0.55;
+    armF = 2.30; elbF = 0.55;
+    armB = 1.95; elbB = 0.85;
+    lean = -0.40; bob = 1.2;
+  } else if(mode==='win'){
+    thighF = 0.30; kneeF = 0.12;
+    thighB = -0.30; kneeB = 0.12;
+    armF = 2.55 + Math.sin(ph)*0.18; elbF = 0.30;
+    armB = 2.35 - Math.sin(ph)*0.18; elbB = 0.35;
+    lean = -0.06; bob = -Math.abs(Math.sin(ph))*1.6;
+  }
+
+  var hipX = x, hipY = gy - 47*u + bob*u;
+  var shX = hipX + Math.sin(lean)*27*u, shY = hipY - Math.cos(lean)*27*u;
+  var headX = shX + Math.sin(lean)*14*u, headY = shY - Math.cos(lean)*14*u;
+
+  function limb(ox, oy, a1, l1, a2, l2){
+    var jx = ox + Math.sin(a1)*l1, jy = oy + Math.cos(a1)*l1;
+    var ex = jx + Math.sin(a1 - a2)*l2, ey = jy + Math.cos(a1 - a2)*l2;
+    return {jx:jx, jy:jy, ex:ex, ey:ey};
+  }
+  var legF = limb(hipX, hipY, thighF, 23*u, kneeF, 22*u);
+  var legB = limb(hipX, hipY, thighB, 23*u, kneeB, 22*u);
+  var armF2 = limb(shX, shY, armF, 15*u, elbF, 14*u);
+  var armB2 = limb(shX, shY, armB, 15*u, elbB, 14*u);
+
+  var skin = '#f0c49b', skinDark = '#cfa27a';
+  var jersey = t.color, jerseyDark = t.dark, shorts = '#16233a';
+
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // back limbs
+  ctx.strokeStyle = skinDark; ctx.lineWidth = 6.4*u;
+  ctx.beginPath(); ctx.moveTo(hipX,hipY); ctx.lineTo(legB.jx,legB.jy); ctx.lineTo(legB.ex,legB.ey); ctx.stroke();
+  ctx.strokeStyle = jerseyDark; ctx.lineWidth = 5.4*u;
+  ctx.beginPath(); ctx.moveTo(shX,shY); ctx.lineTo(armB2.jx,armB2.jy); ctx.lineTo(armB2.ex,armB2.ey); ctx.stroke();
+
+  // torso (jersey)
+  ctx.strokeStyle = jersey; ctx.lineWidth = 11.5*u;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY-1*u); ctx.lineTo(shX, shY); ctx.stroke();
+  // shorts
+  ctx.strokeStyle = shorts; ctx.lineWidth = 11.5*u;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY-3*u); ctx.lineTo(hipX, hipY+3*u); ctx.stroke();
+
+  // head + cap
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(headX, headY, 8.6*u, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = jerseyDark;
+  ctx.beginPath(); ctx.arc(headX, headY - 1.4*u, 8.6*u, Math.PI*1.02, Math.PI*2.02); ctx.fill();
+  ctx.fillRect(headX - 0.5*u, headY - 1.4*u, 8.0*u, 2.2*u);
+
+  // front leg
+  ctx.strokeStyle = skin; ctx.lineWidth = 7*u;
+  ctx.beginPath(); ctx.moveTo(hipX,hipY); ctx.lineTo(legF.jx,legF.jy); ctx.lineTo(legF.ex,legF.ey); ctx.stroke();
+  ctx.strokeStyle = '#eef3f9'; ctx.lineWidth = 3.6*u;
+  ctx.beginPath(); ctx.moveTo(legF.ex - 1.5*u, legF.ey); ctx.lineTo(legF.ex + 4.0*u, legF.ey); ctx.stroke();
+
+  // front arm
+  ctx.strokeStyle = skin; ctx.lineWidth = 6*u;
+  ctx.beginPath(); ctx.moveTo(shX,shY); ctx.lineTo(armF2.jx,armF2.jy); ctx.lineTo(armF2.ex,armF2.ey); ctx.stroke();
+}
+
+/* ------------------------------------------------------------------ home */
+function buildHome(){
+  var lvWrap = $('#levels');
+  lvWrap.innerHTML = '';
+  LEVELS.forEach(function(lv){
+    var n = filesOfLevel(lv).length;
+    var b = document.createElement('button');
+    b.className = 'opt-lv' + (lv===S.level?' on':'');
+    b.textContent = lv;
+    b.disabled = n===0;
+    b.title = n===0 ? 'No conversation files in this level yet' : n + ' files';
+    b.onclick = function(){ SFX.unlock(); SFX.tap(); S.level = lv; buildHome(); };
+    lvWrap.appendChild(b);
+  });
+  var files = filesOfLevel(S.level);
+  if(!files.some(function(f){return f.id===S.fileId;})) S.fileId = files.length? files[0].id : null;
+  var fWrap = $('#files');
+  fWrap.innerHTML = '';
+  if(!files.length){
+    var p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'No conversation files in this level yet. Pick another level.';
+    fWrap.appendChild(p);
+  }
+  files.forEach(function(f){
+    var b = document.createElement('button');
+    b.className = 'file' + (f.id===S.fileId?' on':'');
+    b.innerHTML = '<span>'+f.title+'</span><span class="cnt">'+f.q.length+' Q</span>';
+    b.onclick = function(){ SFX.unlock(); SFX.tap(); S.fileId = f.id; buildHome(); };
+    fWrap.appendChild(b);
+  });
+  $('#nameA').value = S.names[0];
+  $('#nameB').value = S.names[1];
+  document.querySelectorAll('#modes button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mode===S.mode);
+  });
+  document.querySelectorAll('#lens button').forEach(function(b){
+    b.classList.toggle('on', +b.dataset.steps===S.steps);
+  });
+  $('#startBtn').disabled = !S.fileId;
+  $('#startBtn').style.opacity = S.fileId ? 1 : 0.5;
+}
+
+/* ------------------------------------------------------------------ race */
+function startRace(){
+  S.names[0] = ($('#nameA').value||'Team A').trim() || 'Team A';
+  S.names[1] = ($('#nameB').value||'Team B').trim() || 'Team B';
+  newTeams();
+  S.turn = 0; S.winner = -1; S.locked = false; S.bag = []; S.phase = 'race';
+  show('race');
+  requestAnimationFrame(function(){ resize(); });
+  setTimeout(function(){ resize(); }, 60);
+  nextQuestion();
+}
+
+function show(which){
+  ['home','race','end'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.style.display = (id===which) ? 'flex' : 'none';
+  });
+}
+
+function refillBag(){
+  var f = fileById(S.fileId);
+  var qs = f.q.slice();
+  for(var i=qs.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=qs[i]; qs[i]=qs[j]; qs[j]=tmp; }
+  S.bag = qs;
+}
+function nextFromBag(){
+  if(!S.bag.length) refillBag();
+  return S.bag.pop();
+}
+
+var KIND_LABEL = { def2term:'Which expression means this?', term2def:'What does this mean?', cloze:'Complete the sentence.' };
+
+function nextQuestion(){
+  S.locked = false;
+  var q = nextFromBag();
+  S.q = q;
+  var t = TEAMS[S.turn];
+  var card = $('#card');
+  card.innerHTML = '';
+  var turn = document.createElement('div');
+  turn.className = 'turn' + (S.turn? ' b':'');
+  turn.innerHTML = '<span class="dot"></span><span>'+esc(t.name)+' · your turn</span><span class="kind">'+KIND_LABEL[q.k]+'</span>';
+  card.appendChild(turn);
+
+  var qt = document.createElement('p');
+  qt.className = 'qtext';
+  qt.innerHTML = (q.k==='cloze') ? esc(q.p).replace(/_____/g,'<span class="gap">_____</span>') : esc(q.p);
+  card.appendChild(qt);
+
+  if(S.mode==='choose'){
+    var wrap = document.createElement('div');
+    wrap.className = 'opts';
+    q.o.forEach(function(opt, idx){
+      var b = document.createElement('button');
+      b.innerHTML = '<span class="k">'+String.fromCharCode(65+idx)+'</span><span>'+esc(opt)+'</span>';
+      b.dataset.opt = opt;
+      b.onclick = function(){ pick(b); };
+      wrap.appendChild(b);
+    });
+    card.appendChild(wrap);
+  } else {
+    var j = document.createElement('div');
+    j.className = 'judge';
+    var yes = document.createElement('button'); yes.className='yes'; yes.textContent='Correct ✓';
+    var no = document.createElement('button'); no.className='no'; no.textContent='Wrong ✗';
+    yes.onclick = function(){ judge(true); };
+    no.onclick = function(){ judge(false); };
+    j.appendChild(yes); j.appendChild(no);
+    card.appendChild(j);
+  }
+  if(window.__demo) window.__demo.questionReady(q);
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+function pick(btn){
+  if(S.locked) return;
+  SFX.unlock();
+  var ok = btn.dataset.opt === S.q.a;
+  S.locked = true;
+  var btns = document.querySelectorAll('.opts button');
+  btns.forEach(function(b){
+    b.disabled = true;
+    if(b.dataset.opt === S.q.a) b.classList.add('ok');
+  });
+  if(!ok) btn.classList.add('no');
+  resolveAnswer(ok);
+}
+
+function judge(ok){
+  if(S.locked) return;
+  SFX.unlock();
+  S.locked = true;
+  resolveAnswer(ok);
+}
+
+function flash(text, color){
+  var f = document.createElement('div');
+  f.className = 'flash show';
+  f.textContent = text;
+  f.style.color = color;
+  $('#hud').appendChild(f);
+  setTimeout(function(){ f.remove(); }, 950);
+}
+
+function resolveAnswer(ok){
+  var t = TEAMS[S.turn];
+  var step = 1/S.steps;
+  if(ok){
+    t.correct++;
+    t.mode = 'run'; t.animT = 0; t.animDur = 1.35;
+    t.p0 = t.prog; t.p1 = Math.min(1, t.prog + step);
+    SFX.correct(); pulseSound();
+    flash('GO!', t.color);
+  } else {
+    t.wrong++;
+    t.mode = 'stumble'; t.animT = 0; t.animDur = 1.1;
+    t.p0 = t.prog; t.p1 = Math.max(0, t.prog - step*0.34);
+    SFX.wrong(); pulseSound();
+    flash('OOPS', '#e2685c');
+  }
+  var wait = ok ? 1500 : 1200;
+  setTimeout(function(){
+    if(t.prog >= 1 || TEAMS[S.turn].prog >= 1){
+      endRace(S.turn);
+      return;
+    }
+    S.turn = 1 - S.turn;
+    nextQuestion();
+  }, wait);
+}
+
+function endRace(winnerIdx){
+  S.winner = winnerIdx;
+  var t = TEAMS[winnerIdx];
+  t.mode = 'win'; t.phase = 0; t.prog = 1;
+  SFX.finish(); pulseSound();
+  setTimeout(function(){
+    // let the win animation play, then show the end screen
+    S.phase = 'end';
+    renderEnd();
+    show('end');
+    startConfetti();
+  }, 1700);
+}
+
+function renderEnd(){
+  var w = TEAMS[S.winner], l = TEAMS[1-S.winner];
+  $('#winName').textContent = w.name.toUpperCase() + ' WINS!';
+  $('#winName').style.color = w.color;
+  $('#winSub').textContent = 'Finish line crossed. ' + (S.steps*10) + ' metres.';
+  $('#statA').innerHTML = '<div class="n">'+TEAMS[0].correct+'</div><div class="l">'+esc(TEAMS[0].name)+' correct</div>';
+  $('#statB').innerHTML = '<div class="n">'+TEAMS[1].correct+'</div><div class="l">'+esc(TEAMS[1].name)+' correct</div>';
+  $('#statW').innerHTML = '<div class="n">'+TEAMS[0].wrong+' / '+TEAMS[1].wrong+'</div><div class="l">wrong answers</div>';
+}
+
+/* ------------------------------------------------------------------ confetti */
+var conf = $('#conf'), cctx = conf.getContext('2d'), cparts = [], cran = 0;
+function startConfetti(){
+  var r = conf.getBoundingClientRect();
+  conf.width = r.width; conf.height = r.height;
+  cparts = [];
+  var cols = ['#d8a94b','#f2ce85','#4ec9c0','#f5ecdc','#43c08a'];
+  for(var i=0;i<110;i++){
+    cparts.push({ x: Math.random()*conf.width, y: -20 - Math.random()*conf.height*0.6,
+      vx: (Math.random()-0.5)*90, vy: 80+Math.random()*160, r: 2+Math.random()*4,
+      rot: Math.random()*6.28, vr: (Math.random()-0.5)*8, c: cols[i%cols.length] });
+  }
+  cran = 0;
+  requestAnimationFrame(confLoop);
+}
+function confLoop(){
+  if(S.phase!=='end'){ cctx.clearRect(0,0,conf.width,conf.height); return; }
+  cctx.clearRect(0,0,conf.width,conf.height);
+  var dt = 0.016;
+  for(var i=0;i<cparts.length;i++){
+    var p = cparts[i];
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 60*dt; p.rot += p.vr*dt;
+    if(p.y > conf.height+20){ p.y = -20; p.x = Math.random()*conf.width; }
+    cctx.save();
+    cctx.translate(p.x,p.y); cctx.rotate(p.rot);
+    cctx.fillStyle = p.c;
+    cctx.fillRect(-p.r, -p.r*0.6, p.r*2, p.r*1.2);
+    cctx.restore();
+  }
+  requestAnimationFrame(confLoop);
+}
+
+/* ------------------------------------------------------------------ wire up */
+function init(){
+  sndEl = $('#snd');
+  document.querySelectorAll('#modes button').forEach(function(b){
+    b.onclick = function(){ SFX.unlock(); SFX.tap(); S.mode = b.dataset.mode; buildHome(); };
+  });
+  document.querySelectorAll('#lens button').forEach(function(b){
+    b.onclick = function(){ SFX.unlock(); SFX.tap(); S.steps = +b.dataset.steps; buildHome(); };
+  });
+  $('#nameA').oninput = function(){ S.names[0] = this.value; };
+  $('#nameB').oninput = function(){ S.names[1] = this.value; };
+  $('#startBtn').onclick = function(){ SFX.unlock(); SFX.tap(); startRace(); };
+  $('#soundBtn').onclick = function(){
+    S.sound = !S.sound; SFX.setMuted(!S.sound);
+    this.textContent = S.sound ? 'Sound on' : 'Sound off';
+    this.classList.toggle('off', !S.sound);
+  };
+  $('#homeBtn').onclick = function(){ S.phase='home'; show('home'); buildHome(); };
+  $('#homeBtn2').onclick = function(){ S.phase='home'; show('home'); buildHome(); };
+  $('#againBtn').onclick = function(){ SFX.tap(); startRace(); };
+
+  document.addEventListener('keydown', function(e){
+    if(S.phase!=='race' || S.locked) return;
+    var n = parseInt(e.key,10);
+    if(n>=1 && n<=4 && S.mode==='choose'){
+      var b = document.querySelectorAll('.opts button')[n-1];
+      if(b) pick(b);
+    }
+    if(S.mode==='teacher'){
+      if(e.key==='c'||e.key==='C') judge(true);
+      if(e.key==='x'||e.key==='X') judge(false);
+    }
+  });
+
+  buildHome();
+  show('home');
+  requestAnimationFrame(frame);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+if(document.readyState!=='loading') init();
+
+/* expose for automation */
+window.__game = {
+  state: function(){ return {phase:S.phase, turn:S.turn, q:S.q, locked:S.locked, teams:TEAMS.map(function(t){return {name:t.name, prog:t.prog, correct:t.correct, wrong:t.wrong, mode:t.mode, jumpF:t.jumpF};})}; },
+  start: startRace,
+  pickIndex: function(i){ var b=document.querySelectorAll('.opts button')[i]; if(b) b.click(); },
+  pickText: function(txt){ var bs=document.querySelectorAll('.opts button'); for(var i=0;i<bs.length;i++){ if(bs[i].dataset.opt===txt){ bs[i].click(); return true; } } return false; },
+  judge: judge,
+  audio: function(){ return SFX.state(); },
+  setLevel: function(lv, fid){ S.level=lv; S.fileId=fid; buildHome(); }
+};
+})();
+</script>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  if(!p.has('demo')) return;
+  var seq = (p.get('answers')||'correct,correct,correct,wrong,correct,correct,correct,correct,correct,correct').split(',');
+  var turnIdx = 0;
+  var delay = +(p.get('delay')||850);
+  window.__demo = {
+    questionReady: function(q){
+      var kind = seq[turnIdx] || 'correct';
+      turnIdx++;
+      setTimeout(function(){
+        if(kind==='wrong'){
+          var btns = document.querySelectorAll('.opts button');
+          for(var i=0;i<btns.length;i++){
+            if(btns[i].dataset.opt !== q.a){ btns[i].click(); return; }
+          }
+        } else {
+          window.__game.pickText(q.a);
+        }
+      }, delay);
+    }
+  };
+  setTimeout(function(){
+    var lv = p.get('level')||'A2.1', fid = p.get('file')||'t2_body';
+    var steps = p.get('steps')||'4';
+    window.__game.setLevel(lv, fid);
+    var lb = document.querySelector('#lens button[data-steps="'+steps+'"]');
+    if(lb) lb.click();
+    if(p.get('names')){
+      var nn = p.get('names').split('|');
+      document.getElementById('nameA').value = nn[0]||'Team A';
+      document.getElementById('nameB').value = nn[1]||'Team B';
+    }
+    if(p.get('teacher')){ var mb=document.querySelector('#modes button[data-mode="teacher"]'); if(mb) mb.click(); }
+    document.getElementById('startBtn').click();
+  }, +(p.get('start')||1200));
+})();
+</script>
+</body>
+</html>
