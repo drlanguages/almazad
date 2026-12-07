@@ -3,865 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1523">
-<title>The Auction</title>
+<meta name="theme-color" content="#ffd166">
+<title>Games · DR. LANGUAGES</title>
 <style>
 :root{
-  --navy:#0b1523; --navy2:#132339; --navy3:#1a2d47;
-  --gold:#d8a94b; --gold2:#f2ce85; --cream:#f5ecdc; --muted:#93a7bf;
-  --green:#43c08a; --red:#e2685c; --line:rgba(216,169,75,.28);
+ --ink:#12324f; --ink2:#4a7794; --gold:#f5a623; --sun:#ffd166; --cream:#fff8e7;
+ --line:#ffe3a3; --green:#28c76f; --blue:#3aa0ff; --red:#ff6b6b; --purple:#9b6bff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--navy);color:var(--cream);
-  font-family:"Segoe UI",Arial,Helvetica,"Noto Naskh Arabic",sans-serif;
-  -webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
-#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-#app.game{height:100vh;height:100dvh;min-height:0;overflow:hidden}
-.gwrap{display:flex;flex-direction:column;height:100%;min-height:0}
-.gmain{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
-.en{direction:ltr;unicode-bidi:isolate;font-family:"Segoe UI",Arial,Helvetica,sans-serif}
-.pad{padding:16px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
-.brand{font-size:20px;font-weight:700;color:var(--gold);letter-spacing:.5px}
-.icon-btn{background:transparent;border:1px solid var(--line);color:var(--cream);border-radius:12px;
-  padding:8px 12px;font-size:15px;font-family:inherit;cursor:pointer}
-.icon-btn:active{background:var(--navy3)}
-h1{font-size:clamp(34px,10vw,46px);margin:6px 0 4px;color:var(--gold);font-weight:700;line-height:1.1}
-.sub{color:var(--muted);font-size:16px;margin:0 0 18px;line-height:1.5}
-.label{font-size:14px;color:var(--gold);letter-spacing:.4px;margin:18px 0 8px;font-weight:700}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 12px;
-  color:var(--cream);font-family:inherit;font-size:17px;text-align:center;cursor:pointer;line-height:1.35;
-  display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:74px}
-.opt small{color:var(--muted);font-size:12.5px;font-weight:400}
-.opt.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,169,75,.16),rgba(216,169,75,.05))}
-.opt.on small{color:var(--gold2)}
-.files{display:flex;flex-direction:column;gap:10px}
-.file{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
-  background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;
-  color:var(--cream);font-family:inherit;font-size:18px;cursor:pointer;min-height:64px}
-.file.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,169,75,.16),rgba(216,169,75,.05))}
-.file .fname{display:flex;flex-direction:column;gap:2px}
-.file .fen{font-size:12.5px;color:var(--muted)}
-.file .tick{color:var(--gold);font-size:20px;opacity:0}
-.file.on .tick{opacity:1}
-.cta{display:block;width:100%;margin:22px 0 8px;padding:18px;border:0;border-radius:18px;cursor:pointer;
-  background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a06;font-family:inherit;
-  font-size:22px;font-weight:700;letter-spacing:.3px}
-.cta:active{transform:translateY(1px)}
-.cta.ghost{background:transparent;border:1.5px solid var(--line);color:var(--cream);font-size:17px;padding:14px}
-.foot{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 16px 22px;line-height:1.6}
-
-/* HUD */
-.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 0}
-.pill{background:var(--navy2);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 14px;
-  font-size:14px;color:var(--muted)}
-.pill b{color:var(--cream);font-weight:700}
-.timer{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-.timer .num{font-size:20px;font-weight:700;color:var(--cream);min-width:52px;text-align:center}
-.timer.low .num{color:var(--red)}
-.tbar{height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin:8px 16px 0;overflow:hidden}
-.tbar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .95s linear}
-.tbar.low i{background:var(--red)}
-
-/* scoreboard */
-.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px 16px 2px}
-.team{background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;text-align:center}
-.team.answering{border-color:var(--gold)}
-.team .tn{font-size:15px;color:var(--cream);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.team .tp{font-size:24px;font-weight:700;color:var(--gold2);line-height:1.15}
-.team .tl{font-size:11.5px;color:var(--muted)}
-.vs{color:var(--muted);font-size:13px;padding:0 2px}
-
-/* lot card */
-.lot{margin:8px 16px 0;background:linear-gradient(180deg,var(--navy3),var(--navy2));
-  border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;overflow:hidden;
-  flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
-.lot:before{content:"";position:absolute;inset:0;background:
-  radial-gradient(120px 90px at 88% -10%,rgba(216,169,75,.22),transparent 70%);pointer-events:none}
-.lot-k{font-size:13px;color:var(--gold);letter-spacing:.5px;margin-bottom:6px}
-.lot-head{padding:4px 0 0}
-.lot-ar{font-size:clamp(28px,7.8vw,36px);font-weight:700;line-height:1.15;margin:0 0 2px}
-.lot-en{font-size:clamp(14px,4.2vw,18px);color:var(--muted);margin:0 0 10px}
-.qbox{border-top:1px dashed rgba(255,255,255,.14);padding-top:10px;margin-top:14px}
-.qlabel{font-size:13px;color:var(--gold);margin-bottom:6px}
-.q{font-size:clamp(18px,4.9vw,22px);line-height:1.3;font-weight:600;color:#fff}
-.q .hint{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:6px;font-family:"Segoe UI",Arial,Helvetica,sans-serif;direction:ltr;text-align:left}
-.turnline{display:flex;align-items:center;gap:8px;padding:8px 16px 0;font-size:14px;color:var(--muted);flex-wrap:wrap}
-.turnline b{color:var(--cream)}
-.tag{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--gold2)}
-.exprs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 10px}
-.expr{flex:0 1 auto;background:rgba(216,169,75,.1);border:1px solid var(--line);border-radius:11px;padding:7px 10px;
-  font-size:15px;color:var(--cream);line-height:1.2;text-align:left}
-.expr i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px}
-.more{margin-inline-start:auto;background:transparent;border:0;color:var(--gold);font-family:inherit;font-size:13px;padding:0;cursor:pointer;text-decoration:underline;white-space:nowrap}
-
-/* rubric bar */
-.spacer{display:none}
-.rubric{flex:0 0 auto;background:var(--navy);padding:8px 16px 12px;border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -10px 24px rgba(0,0,0,.35)}
-.rubric .cta{padding:14px;font-size:20px;margin:8px 0 0}
-.rubric .rl{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.chip{background:var(--navy2);border:1.5px solid rgba(255,255,255,.1);border-radius:13px;color:var(--cream);
-  font-family:inherit;font-size:15px;padding:10px 9px;cursor:pointer;display:flex;align-items:center;
-  justify-content:space-between;gap:6px;min-height:50px;line-height:1.2;text-align:left}
-.chip .cp{color:var(--gold2);font-size:14px;font-weight:700;white-space:nowrap}
-.chip.on{border-color:var(--green);background:rgba(67,192,138,.14)}
-.chip.on .cp{color:var(--green)}
-.chip:disabled{opacity:.35}
-.lotscore{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 4px;font-size:15px}
-.lotscore b{color:var(--gold2);font-size:20px}
-
-/* overlays */
-.sheet{position:fixed;inset:0;background:rgba(4,9,16,.78);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.panel{background:var(--navy2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;
-  max-height:92vh;overflow:auto;padding:20px 16px 26px}
-.panel h2{margin:0 0 4px;font-size:24px;color:var(--gold)}
-.panel .p-sub{color:var(--muted);font-size:14px;margin:0 0 16px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.row:last-child{border-bottom:0}
-.row .rt{font-size:16px}
-.row .rs{font-size:12.5px;color:var(--muted)}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{background:var(--navy3);border:1.5px solid rgba(255,255,255,.1);color:var(--cream);border-radius:10px;
-  font-family:inherit;font-size:15px;padding:8px 12px;cursor:pointer;min-width:44px}
-.seg button.on{border-color:var(--gold);color:var(--gold2);background:rgba(216,169,75,.14)}
-.sw{width:52px;height:30px;border-radius:999px;background:#2a3b52;border:1px solid rgba(255,255,255,.1);
-  position:relative;cursor:pointer;flex:0 0 auto}
-.sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#7c8ea6;transition:.15s}
-.sw.on{background:rgba(67,192,138,.3);border-color:var(--green)}
-.sw.on i{right:27px;background:var(--green)}
-input.nm{background:var(--navy3);border:1.5px solid rgba(255,255,255,.1);color:var(--cream);border-radius:10px;
-  font-family:inherit;font-size:16px;padding:10px 12px;width:100%}
-.exp-list{display:flex;flex-direction:column;gap:10px}
-.exp-item{background:var(--navy3);border-radius:12px;padding:10px 12px}
-.exp-item .ee{font-size:17px;color:#fff;font-weight:600}
-.exp-item .ea{font-size:13.5px;color:var(--gold2)}
-.exp-item .ex{font-size:14px;color:var(--muted);margin-top:4px}
-
-/* result / end */
-.big{text-align:center;padding:26px 16px}
-.big .k{font-size:16px;color:var(--muted);margin-bottom:6px}
-.big .who{font-size:clamp(28px,8vw,38px);font-weight:700;color:var(--gold);line-height:1.2}
-.big .pts{font-size:18px;color:var(--cream);margin-top:8px}
-.big .sub2{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.6}
-.lotlist{display:flex;flex-direction:column;gap:8px;padding:0 16px 6px}
-.lrow{display:flex;justify-content:space-between;gap:10px;font-size:15px;background:var(--navy2);
-  border-radius:12px;padding:10px 12px}
-.lrow .w{color:var(--gold2);font-weight:700;white-space:nowrap}
-.lrow .w.lost{color:var(--red)}
-.win-badge{display:inline-block;margin-top:14px;background:rgba(216,169,75,.14);border:1px solid var(--line);
-  color:var(--gold2);border-radius:999px;padding:6px 16px;font-size:15px}
-
-/* short screens: keep the rubric and the lot on one view */
-@media (max-height:730px){
-  .lot{flex:0 0 auto}
-  .hud{padding:6px 14px 0}
-  .scores{padding:6px 14px 0}
-  .team{padding:6px 8px;border-radius:12px}
-  .team .tn{font-size:14px}
-  .team .tp{font-size:21px}
-  .team .tl{font-size:10.5px}
-  .lot{margin:6px 14px 0;padding:10px 12px}
-  .lot-ar{font-size:23px}
-  .lot-en{font-size:13px;margin-bottom:6px}
-  .q{font-size:17px;line-height:1.28}
-  .q .hint{font-size:12px;margin-top:4px}
-  .qbox{margin-top:10px;padding-top:8px}
-  .turnline{font-size:12.5px;padding:6px 14px 0}
-  .tag{padding:2px 8px;font-size:12px}
-  .exprs{padding:6px 14px 6px;gap:6px}
-  .expr{font-size:13px;padding:5px 8px}
-  .rubric{padding:6px 14px 10px}
-  .rubric .rl{font-size:12px;margin-bottom:6px}
-  .chip{min-height:42px;font-size:13.5px;padding:7px 8px;border-radius:11px}
-  .chips{gap:6px}
-  .rubric .cta{padding:12px;font-size:18px;margin-top:6px}
+html,body{margin:0;padding:0;color:var(--ink);font-family:"Segoe UI",Arial,Helvetica,sans-serif;
+ -webkit-text-size-adjust:100%;background:linear-gradient(180deg,#bfe9ff 0%,#e8f7ff 55%,#fff8e7 100%)}
+body{min-height:100vh;min-height:100dvh}
+#app{max-width:1180px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;
+ background:linear-gradient(90deg,#ffd166,#ffb03a);box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.brand{font-weight:900;color:#5b3a00;letter-spacing:.7px;font-size:17px;white-space:nowrap}
+.brand span{color:#7a5410;font-weight:700;letter-spacing:.3px;margin-left:8px;font-size:13px}
+.scroll{flex:1 1 auto;padding:22px 22px 28px}
+h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px;color:#0f4c81;font-weight:900;line-height:1.05;letter-spacing:.3px}
+.sub{color:var(--ink2);font-size:clamp(14px,1.4vw,17px);margin:0 0 20px;line-height:1.5;max-width:780px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{display:flex;gap:16px;align-items:flex-start;text-decoration:none;color:var(--ink);
+ background:#fff;border:3px solid var(--line);border-left-width:12px;border-radius:18px;
+ padding:18px 18px 16px;box-shadow:0 4px 0 #ffe9bd;min-height:150px;
+ transition:transform .12s ease, box-shadow .12s ease}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 0 #ffe0a3;outline:none}
+.card:active{transform:translateY(1px);box-shadow:0 2px 0 #ffe9bd}
+.icon svg{display:block}
+.card.road .icon svg{color:#3aa0ff}
+.card.fight .icon svg{color:#e64545}
+.card.penalty .icon svg{color:#1ea85c}
+.card.tower .icon svg{color:#7a4ce0}
+.card.road{border-left-color:var(--blue)}
+.card.fight{border-left-color:var(--red)}
+.card.penalty{border-left-color:var(--green)}
+.card.tower{border-left-color:var(--purple)}
+.icon{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:31px;line-height:1;background:linear-gradient(180deg,#fff6e0,#ffe9bd);border:2px solid #ffe0a3}
+.body{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto}
+.name{font-size:clamp(21px,2.3vw,29px);font-weight:900;color:#0f4c81;line-height:1.1;letter-spacing:.2px}
+.line{font-size:clamp(14px,1.3vw,16.5px);color:#2c5c7d;line-height:1.45;font-weight:600}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.lv{font-size:12.5px;font-weight:900;letter-spacing:.8px;color:#5b3a00;background:linear-gradient(180deg,#ffd166,#ffb03a);
+ padding:5px 11px;border-radius:999px;white-space:nowrap}
+.go{font-size:14px;font-weight:900;color:var(--gold);letter-spacing:.4px;white-space:nowrap}
+.hint{margin:22px 0 0;color:var(--ink2);font-size:14px;font-weight:700;line-height:1.6}
+.hint b{color:#0f4c81;background:#fff;border:2px solid var(--line);border-radius:9px;padding:2px 8px;margin:0 2px}
+@media (max-width:760px){
+ .scroll{padding:16px 14px 24px}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .card{min-height:0;padding:15px 15px 14px;gap:13px}
+ .icon{width:52px;height:52px;font-size:26px}
+ .bar{padding:10px 14px}
+ .brand{font-size:15px}.brand span{font-size:12px}
 }
-
-/* ---------- motion ---------- */
-#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
-.floater{position:fixed;z-index:70;pointer-events:none;color:var(--gold2);font-weight:700;font-size:24px;
-  text-shadow:0 2px 10px rgba(0,0,0,.5);transform:translate(-50%,-50%) scale(1);
-  transition:transform .7s cubic-bezier(.35,0,.55,1),opacity .7s}
-@keyframes lotIn{0%{opacity:0;transform:translateY(24px) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
-.lot.anim{animation:lotIn .5s cubic-bezier(.2,.8,.3,1.1) both}
-@keyframes popIn{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
-.pop{animation:popIn .55s cubic-bezier(.2,.9,.3,1.2) both}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35);color:var(--green)}100%{transform:scale(1)}}
-.tp.bump{animation:bump .45s ease-out}
-@keyframes rowIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-.lrow{animation:rowIn .42s both}
-@keyframes sheetUp{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
-.panel{animation:sheetUp .3s ease-out both}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(216,169,75,0)}50%{box-shadow:0 0 26px 2px rgba(216,169,75,.45)}}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lvl{min-height:58px;font-size:16px;padding:10px 6px}
-.lvl small{font-size:11px}
-.lot .lot-ar.en{font-size:clamp(21px,6vw,28px);line-height:1.3;font-weight:600}
-.exp-item .ea.en{color:var(--muted);text-align:left;line-height:1.45}
-.expr i.en{text-align:left}
-.rtl{direction:rtl;text-align:right;unicode-bidi:isolate}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<script>
-"use strict";
-/* ---------- content: target expressions + lots, per conversation file ---------- */
-const FILES=[
-
-{level:"B1",ltr:false,id:"money",ar:"المال والوعي الاستهلاكي",en:"Money & Consumer Awareness",
- ex:[
-  ["save money","يوفّر فلوس","Shopping online helps me save money."],
-  ["get a good deal","ياخد صفقة كويسة","Online shopping helps you get a good deal."],
-  ["build savings","يبني مدخرات","Small monthly amounts help you build savings."],
-  ["stay within budget","يفضل في حدود الميزانية","A budgeting app helps you stay within budget."],
-  ["spend too much","يصرف كتير أوي","It's easy to spend too much with a credit card."],
-  ["go over budget","يتعدّى الميزانية","It's easy to go over budget during sales."],
-  ["be in debt","يكون عليه ديون","He's in debt because he used his credit card too much."],
-  ["set priorities","يرتّب الأولويات","You should set priorities before you spend."],
-  ["think twice before buying","يفكر مرتين قبل ما يشتري","I always think twice before buying expensive things."],
-  ["resist temptation","يقاوم الإغراء","It's hard to resist temptation when everything is on sale."],
-  ["stick to a budget","يلتزم بالميزانية","It's important to stick to a budget."],
-  ["cut down on spending","يقلّل المصاريف","We should cut down on spending."],
-  ["put money aside","يحطّ فلوس على جنب","Put money aside every month."],
-  ["pay in cash / pay by card","يدفع كاش / بالكارت","Paying in cash is easier to control than paying by card."]
- ],
- lots:[
-  ["عربية مستعملة","a used car","Why would you buy a used car instead of a new one?",[0,1,8]],
-  ["لابتوب جديد","a new laptop","How would you pay for a new laptop?",[2,12,13]],
-  ["ساعة دهب","a gold watch","A gold watch: is it worth the money?",[8,9,4]],
-  ["رحلة الصيف","a summer holiday","How do you save for a holiday?",[0,2,12]],
-  ["موبايل جديد","the newest phone","Why do people change their phone every year?",[4,9,8]],
-  ["أوضة نوم جديدة","new bedroom furniture","Is it smart to buy furniture during the sales?",[5,1,9]],
-  ["كارت كريديت","a credit card","Is a credit card a good idea for a student?",[6,4,13]],
-  ["جزمة من براند","shoes from a famous brand","Why pay more for a famous brand?",[8,4,1]],
-  ["شقة تمليك","a flat of your own","How do people save enough for a flat?",[2,12,10]],
-  ["هدية عيد ميلاد","a birthday present","How do you buy a good present without spending too much?",[1,3,11]]
- ]},
-{level:"B1",ltr:false,id:"sports",ar:"الرياضة",en:"Sports",
- ex:[
-  ["stay in shape","يحافظ على لياقته","Swimming helps me stay in shape."],
-  ["work out","يتمرّن","I work out three times a week."],
-  ["keep up with","يجاري / يلاحق","It's hard to keep up with faster players."],
-  ["warm up","يسخّن قبل اللعب","He forgot to warm up before the match."],
-  ["get knocked out","يتضرب ويخرج بالضربة القاضية","Several boxers were knocked out in the first round."],
-  ["get injured","يتصاب","He got injured during the last match."],
-  ["feel energetic","يحسّ بنشاط","Regular exercise helps me feel energetic all day."],
-  ["build muscle","يبني عضل","Going to the gym helps me build muscle."],
-  ["pitch","ملعب الكورة","They warm up on the pitch before the match."],
-  ["opponent","المنافس","You should always respect your opponent."],
-  ["champion","البطل","Our school team won the championship."],
-  ["race","سباق","It was a great race."],
-  ["competitive","بيحب المنافسة","It's good to be competitive, but players must stay friendly."],
-  ["energetic","مليان طاقة","He is very energetic and positive."]
- ],
- lots:[
-  ["عضوية جيم","a gym membership","Is a gym membership worth the money?",[1,7,0]],
-  ["قميص فريقك","your team's shirt","Why do fans buy their team's shirt?",[10,12,13]],
-  ["تذكرة النهائي","a cup final ticket","Would you pay a lot of money for a final ticket?",[10,9,12]],
-  ["جزمة جري","running shoes","Why do good running shoes matter?",[5,3,11]],
-  ["ساعة رياضية","a sports watch","Does a sports watch make you train better?",[1,2,0]],
-  ["كورة متوقّعة","a signed football","Whose signature would you want on a ball?",[10,9,12]],
-  ["كورس سباحة","a swimming course","Why is swimming good for you?",[0,7,6]],
-  ["مكان في الماراثون","a place in the city marathon","How do you get ready for a marathon?",[3,11,2]],
-  ["حصة مع مدرب","a session with a coach","What makes a good coach?",[3,2,13]],
-  ["اشتراك الموسم","a season ticket","Is a season ticket a good idea?",[8,10,12]]
- ]},
-{level:"B1",ltr:false,id:"chal",ar:"التحديات والإنجازات",en:"Challenges & Achievements",
- ex:[
-  ["face a challenge","يواجه تحدي","I am ready to face a challenge."],
-  ["overcome a difficulty","يتغلّب على صعوبة","I practiced every day to overcome a difficulty with the new sounds."],
-  ["set a goal","يحدّد هدف","I usually set a goal and work hard to achieve it."],
-  ["make an effort","يعمل مجهود","I will make an effort to read more books."],
-  ["build confidence","يبني ثقة","I want to build confidence when I talk to people."],
-  ["do your best","يعمل اللي عليه","Just study hard and do your best."],
-  ["be proud of yourself","تفتخر بنفسك","You worked hard, so be proud of yourself."],
-  ["gain experience","يكتسب خبرة","I needed to gain experience in this field."],
-  ["develop a skill","يطوّر مهارة","I want to develop a skill that will help me find a better job."],
-  ["gain confidence","يكتسب ثقة","I practiced a lot to gain confidence in front of audiences."],
-  ["turn failure into success","يحوّل الفشل لنجاح","I learned how to turn failure into success by trying again."],
-  ["one challenge I faced was…","تحدي واجهته كان…","One challenge I faced was learning the local language."],
-  ["the hardest part was…","أصعب حاجة كانت…","The hardest part was breathing the thin air."],
-  ["at first, I felt…","في الأول حسّيت…","At first, I felt very nervous, but now I am comfortable."]
- ],
- lots:[
-  ["مقابلة عمل","a job interview","How do you get ready for a job interview?",[4,5,1]],
-  ["كورس أونلاين","an online course","Why would you pay for an online course?",[8,7,2]],
-  ["مسابقة خطابة","a public speaking contest","How do you beat your nerves before speaking in public?",[4,0,13]],
-  ["أول يوم شغل","your first day at a new job","What was your first day at work like?",[13,11,1]],
-  ["مشروعك الخاص","your own small business","What is the hardest part of starting a business?",[2,10,12]],
-  ["امتحان صعب","a very difficult exam","How do you deal with a very difficult exam?",[3,5,6]],
-  ["وظيفة في بلد تاني","a job in another country","Would you move abroad for work?",[0,7,13]],
-  ["جايزة","an award","What would you do to win an award?",[6,3,2]],
-  ["تدريب بدون أجر","an unpaid internship","Would you take an unpaid internship?",[7,8,2]],
-  ["مشروع فشل","a project that failed","What do you learn from a project that fails?",[10,11,1]]
- ]},
-{level:"B1",ltr:false,id:"personal",ar:"الحياة الشخصية والعلاقات",en:"Personal Life & Relationships",
- ex:[
-  ["have a lot in common / get along well","بينا حاجات كتير مشتركة / متفقين","We have a lot in common, so we get along well."],
-  ["reliable","ممكن تعتمد عليه","The good thing about him is that he's really reliable."],
-  ["get straight to the point","يدخل في الموضوع","I like people who get straight to the point."],
-  ["spend quality time","يقضي وقت كويس","We enjoy spending quality time together on weekends."],
-  ["have a great sense of humour","عنده حس دعابة","I like her because she has a great sense of humour."],
-  ["stubborn","عنيد","The downside is that he's very stubborn about small things."],
-  ["get on someone's nerves","يستفزّ حد","It really gets on my nerves when people interrupt me."],
-  ["learn the hard way","يتعلّم بالطريقة الصعبة","I learned the hard way that trust takes time."],
-  ["family comes first","العيلة أولاً","In my opinion, family comes first in every situation."],
-  ["as far as I'm concerned","بالنسبة لي","As far as I'm concerned, friends matter more than money."],
-  ["agree to disagree","نختلف وخلاص","We think differently, so let's agree to disagree politely."],
-  ["according to","حسب كلام","According to my sister, he's a real people person."],
-  ["spoiled","مدلّل","My mother thinks he's a bit spoiled by everyone."],
-  ["down-to-earth","بسيط ومتواضع","Everyone says she's very down-to-earth and easy to talk to."]
- ],
- lots:[
-  ["صاحب قديم","an old friend","What makes an old friendship last?",[0,1,3]],
-  ["عشاء عائلي","a family dinner","Why is a family dinner important?",[8,3,0]],
-  ["موبايل لطفل","a phone for a child","Should a ten-year-old have a phone?",[12,9,10]],
-  ["جار جديد","a new neighbour","What makes a good neighbour?",[1,13,0]],
-  ["شريك سكن","a flatmate","What would make you choose a flatmate?",[1,6,2]],
-  ["رحلة مع الأصحاب","a trip with friends","What makes a good trip with friends?",[3,4,10]],
-  ["خلاف مع صاحبك","an argument with a friend","How do you end an argument with a friend?",[10,9,5]],
-  ["هدية لأمك","a gift for your mother","What would you buy your mother, and why?",[8,3,11]],
-  ["زميل شغل جديد","a new colleague","What do you look for in a colleague?",[1,2,13]],
-  ["فرح","a wedding","What makes a marriage work?",[8,1,7]]
- ]},
-{level:"A2.2",ltr:true,id:"t1_1events",ar:"Special Events",en:"Conversation , Discussion , Pre .pdf",ex:[["wedding ceremony","The part of a wedding when two people get married.","The wedding ceremony starts at three."],["bride","The woman who is getting married.","Mona is the bride."],["groom","The man who is getting married.","Sami is the groom."],["celebration","A party or happy time for something special.","We are planning a birthday celebration."],["fiancé","The man a person plans to marry.","Sami is Mona's fiancé."],["navy","Very dark blue.","Omar is wearing a navy suit."],["day off","A day when you do not work.","I have a day off tomorrow."],["countryside","A place with farms and trees, away from the city.","We live in the countryside."],["family gathering","A time when people in a family meet.","We have a family gathering every Friday."],["relatives","People in your family, like aunts, uncles and cousins.","Some of my relatives live in Cairo."],["dress up","Wear special, nice clothes for a party.","We dress up for family weddings."],["come along","Go somewhere with another person.","Do you want to come along?"],["come over","Come to someone's home.","Can you come over after school?"],["join in","Do something with other people.","Come and join in the game."],["make a wish","Think of something you really want to happen.","Close your eyes and make a wish."],["blowing out","Sending air from your mouth to make a small fire stop.","He is blowing out the candles on his cake."],["anniversary","A special date you remember each year, like your wedding date.","Today is my parents' wedding anniversary."],["even though","Something is true, but it does not stop something else.","We had fun even though it was crowded."],["go on a trip","",""],["celebrate together","",""],["How many people are coming?","",""],["What kind of … do you have?","",""],["keep it simple","",""],["get married","",""],["get engaged","",""],["take a day off","",""],["enjoy the atmosphere","",""],["celebrate an anniversary","",""],["go out for dinner","",""],["I had a great time.","",""]],lots:[["make a wish","Think of something you really want to happen.","What should I do before blowing out the candles?",[14,15,18]],["go on a trip","","What are your plans for the summer holiday?",[18,19,22]],["family gathering","A time when people in a family meet.","Why is your house so busy today?",[8,9,12]],["celebrate together","","How do you spend the New Year?",[19,20,23]],["come over","Come to someone's home.","Do you want to watch the football match with me?",[12,13,16]],["dress up","Wear special, nice clothes for a party.","Is this a formal party tonight?",[10,11,14]],["join in","Do something with other people.","We are playing a board game, do you want to play?",[13,14,17]],["How many people are coming?","","I am cooking dinner for the party tonight.",[20,21,24]],["What kind of … do you have?","","I am looking for a new smartphone.",[21,22,25]],["keep it simple","","Should we plan a big and expensive wedding?",[22,23,26]]]},
-{level:"A2.2",ltr:true,id:"t1_2time",ar:"Time & Plans",en:"Discussion , Pre, Time and Plans.pdf",ex:[["quarter past three","Fifteen minutes after three o’clock: 3:15.",""],["half past four","Thirty minutes after four o’clock: 4:30.",""],["quarter to four","Fifteen minutes before four o’clock: 3:45.",""],["I'm afraid I can't.","A polite way to say you cannot do something.","Can you come tonight? I'm afraid I can't."],["check my diary","Look at my plans to see when I am free.","Let me check my diary first."],["Does five o’clock work for you?","Is five o’clock a suitable time for you?","We can meet after work. Does five o’clock work for you?"],["That works for me.","That time or plan is suitable for me.","Sunday at five? That works for me."],["Can you join us?","Can you come and do something with our group?","We’re having lunch. Can you join us?"],["looking forward to","Feeling happy and excited about something in the future.","I’m looking forward to seeing you."],["I can't make it","I cannot come to a planned meeting or event.","I'm sorry, but I can't make it tomorrow."],["Something has come up.","Something unexpected has happened and needs my attention.","I need to leave. Something has come up."],["afterwards","After that event or activity.","Let’s have coffee and go shopping afterwards."],["book a table","Arrange for a restaurant to keep a table for you.","I’ll book a table for Sunday evening."],["Me neither.","I do not either; used to agree with a negative statement.","“I don’t want a late night.” “Me neither.”"],["by seven","At or before seven o’clock; not later than seven.","We need to leave by seven."],["I'd better go.","I should leave now.","My class starts soon. I'd better go."],["next door","In the building or room immediately beside another one.","There’s a small shop next door."],["That's handy.","That is useful or convenient.","The shop is next door. That's handy."],["Sorry I’m late.","",""],["I couldn’t leave early.","",""],["Did it go well?","",""],["It’s quarter past three.","",""],["The class starts in an hour.","",""],["I’d love to.","",""],["I finish work at half past four.","",""],["I’m afraid I can’t.","",""],["How about Saturday?","",""],["We could meet next week instead.","",""],["Let me check my diary.","",""],["I won’t have far to go afterwards.","",""]],lots:[["Sorry I’m late.","","Why are you running into the meeting?",[18,19,22]],["I couldn’t leave early.","","Why did you miss the beginning of the match?",[19,20,23]],["Did it go well?","","I just finished my English exam.",[20,21,24]],["It’s quarter past three.","","Do you know the exact time right now?",[21,22,25]],["The class starts in an hour.","","Do we have time to get coffee before the lesson?",[22,23,26]],["I’d love to.","","Would you like to come to my birthday party?",[23,24,27]],["I finish work at half past four.","","What time are you leaving the office today?",[24,25,28]],["I’m afraid I can’t.","","Can you attend the meeting tomorrow morning?",[25,26,29]],["How about Saturday?","","I am very busy on Friday, what should we do?",[26,27,0]],["We could meet next week instead.","","I have no free time this weekend, what can we do?",[27,28,1]]]},
-{level:"A2.2",ltr:true,id:"t1_3house",ar:"Housework",en:"Discussion , House_Home_Omar_Sara_Final_edited.pdf, Pre",ex:[["unpack","Take your things out of bags or boxes.","I need to unpack my boxes."],["puts his things away","Returns his things to the places where they belong.","He puts his things away after work."],["Hang your jacket up","Put your jacket on a hook or hanger.","Hang your jacket up behind the door."],["housework","Jobs you do to keep your home clean and tidy.","We share the housework at home."],["responsible for","Having the job or duty of taking care of something.","I’m responsible for the cooking."],["I don't mind","It is OK with me; I am happy or willing to do it.","I don't mind doing the dishes."],["doing the dishes","Washing plates, cups and other things used for eating.","I’m doing the dishes after dinner."],["laundry","Clothes that need washing or are being washed.","There is a lot of laundry today."],["make the bed","Arrange the sheets and covers so the bed looks tidy.","I make the bed every morning."],["takes out the garbage","Carries the rubbish from inside the home to an outside bin.","He takes out the garbage every evening."],["heating","The system that keeps a building warm.","There is a problem with the heating."],["working properly","Doing its job correctly, without a problem.","The washing machine is working properly now."],["landlord","A person you rent a house or flat from.","I told the landlord about the broken heating."],["breaks down","Stops working because something is wrong.","Our washing machine often breaks down."],["pay the rent","Give money regularly to use someone else’s home or property.","I pay the rent every month."],["furnished apartment","An apartment that already has furniture in it.","We want to rent a furnished apartment."],["balcony","A raised outdoor area attached to a building, with a railing.","Our flat has a small balcony."],["is located near","Is in a place close to something.","The flat is located near the metro station."],["I try to keep the house clean.","",""],["I don't mind doing the dishes.","",""],["I have to pay the rent.","",""],["The rent is too high.","",""],["There's a problem with the heating.","",""],["Make the bed.","",""],["The best thing about my home is ..., while the worst thing is ...","",""],["I share the housework with ..., and I'm usually responsible for ...","",""],["Look for a place to rent.","",""],["A furnished apartment.","",""],["Isn't working properly.","",""],["Could you get someone to fix it?","",""]],lots:[["I try to keep the house clean.","","Why are you always sweeping the floor?",[18,19,22]],["I don't mind doing the dishes.","","Who will wash the plates after dinner?",[19,20,23]],["I have to pay the rent.","","Why do you need to go to the bank?",[20,21,24]],["The rent is too high.","","Why are you leaving this beautiful apartment?",[21,22,25]],["There's a problem with the heating.","","Why is it so cold in the living room?",[22,23,26]],["Make the bed.","","What is your first morning chore?",[23,24,27]],["The best thing about my home is ..., while the worst thing is ...","","Can you describe your new apartment?",[24,25,28]],["I share the housework with ..., and I'm usually responsible for ...","","Do you clean the whole house alone?",[25,26,29]],["Look for a place to rent.","","What are you doing on your computer?",[26,27,0]],["A furnished apartment.","","What kind of house do you want to find?",[27,28,1]]]},
-{level:"A2.2",ltr:true,id:"t1_4town",ar:"Town & Places",en:"Conversation, Discussion, The Neighborhood - Pre-Lesson.pdf",ex:[["neighborhood","The area around your home and the people who live there.","My neighborhood has a small garden."],["downtown","In or to the central part of a town or city.","We usually go shopping downtown."],["crowded","Full of people, with little space to move.","The bus is crowded this morning."],["peaceful","Quiet and calm.","The garden is peaceful in the morning."],["residential area","A part of a town or city where people live.","My house is in a residential area."],["post office","A place where you can send letters and parcels.","The post office is near the police station."],["you can't miss it","It is very easy to see or find.","The house is bright blue; you can't miss it."],["turn left","Change direction and go to the left.","Turn left at the traffic lights."],["traffic lights","Road signals that tell drivers when to stop or go.","Stop at the red traffic lights."],["a ten-minute walk","A distance that takes ten minutes to walk.","The station is a ten-minute walk from here."],["get off","Leave a bus, train or other form of public transport.","Get off at the next bus stop."],["rush hour","The busy time when many people travel to or from work.","The roads are crowded during rush hour."],["convenient","Easy to use or suitable for what you need.","This is a convenient place to live."],["plenty of","A lot of something; enough or more than enough.","There are plenty of shops nearby."],["well known for","Known by many people because of something special.","The town is well known for its restaurants."],["playground","An outdoor place where children can play.","There is a playground near my house."],["pharmacy","A shop where you can buy medicines.","The nearest pharmacy is five minutes away."],["hang out","Spend time relaxing or enjoying yourself with other people.","We often hang out in the garden."],["My town is quite small.","",""],["It’s a crowded area.","",""],["There are many shops in my town.","",""],["I live near the city center.","",""],["It’s a quiet area.","",""],["There are two supermarkets in my area.","",""],["There are lots of shops in my area.","",""],["There is a playground near my house.","",""],["It's a great place for families.","",""],["My house is far from the","",""],["Get off at the next stop.","",""],["There's always something to do.","",""]],lots:[["My town is quite small.","","Is your city very big?",[18,19,22]],["It’s a crowded area.","","Why is parking so difficult here?",[19,20,23]],["There are many shops in my town.","","Where do you buy your clothes?",[20,21,24]],["I live near the city center.","","How do you get to work so fast?",[21,22,25]],["It’s a quiet area.","","Why do you like living in this village?",[22,23,26]],["There are two supermarkets in my area.","","Where do you buy food every week?",[23,24,27]],["There are lots of shops in my area.","","Where do you go when you need new shoes?",[24,25,28]],["There is a playground near my house.","","Where do your children play after school?",[25,26,29]],["It's a great place for families.","","Why did you move to this quiet town?",[26,27,0]],["My house is far from the","","Why do you always take a taxi to the airport?",[27,28,1]]]},
-{level:"A2.2",ltr:true,id:"t1_5ent",ar:"Entertainment & Culture",en:" conversation.pdf, Discussion , Entertainment - Pre-Lesson.pdf",ex:[["I'm really into...","I am very interested in something and enjoy it a lot.","I'm really into nature films."],["I've always been a fan of...","I have liked or enjoyed something for a long time.","I've always been a fan of football."],["crime programmes","TV shows about crimes and the people who try to solve them.","I enjoy watching crime programmes."],["episode","One part of a TV or radio series.","We watch one episode every Friday."],["soundtrack","The music used in a film or TV programme.","The film has a beautiful soundtrack."],["It depends on my mood.","My choice changes with how I feel at the time.","Do I read or watch TV? It depends on my mood."],["on the edge of my seat","Very excited and waiting to see what happens next.","The film kept me on the edge of my seat."],["I'd really recommend it.","I think it is very good and you should try it.","This book is great. I'd really recommend it."],["It's worth watching.","It is good enough to spend your time watching it.","The film is long, but it's worth watching."],["Give it a try.","Try something to see if you like it or can do it.","This game is fun. Give it a try."],["a waste of time","Something that uses your time without being useful or enjoyable.","That boring film was a waste of time."],["check it out","Look at or try something to find out more about it.","There is a new bookshop. Let’s check it out."],["I'm not good at...","I do not have much skill in a particular activity.","I'm not good at football."],["Neither am I.","I am not either; used to agree with a negative statement using “am”.","“I’m not good at tennis.” “Neither am I.”"],["disappointing","Not as good as you hoped or expected.","The end of the film was disappointing."],["used to","Did something regularly in the past, but do not do it now.","I used to play football every weekend."],["Documentaries","Films or TV programmes that give facts about real life.","I like documentaries about animals."],["catching up","Talking to someone about what has happened since you last met.","It was great catching up with you."],["I'm really into","",""],["I prefer books to films because","",""],["I used to do it","",""],["It had a great soundtrack.","",""],["It kept me on the edge of my seat.","",""],["I couldn't stop watching it.","",""],["It wasn't as good as I expected.","",""],["It was better than I thought it would be.","",""],["You should definitely","",""],["It's worth watching, even if it's a bit long.","",""],["If you like (comedies), you'll probably enjoy this.","",""],["Give it a try, you might like it.","",""]],lots:[["I'm really into","","Why do you buy so many comic books?",[18,19,22]],["I prefer books to films because","","Why don't you want to watch the movie?",[19,20,23]],["It depends on my mood.","My choice changes with how I feel at the time.","Do you like to eat pizza or pasta?",[5,6,9]],["I used to do it","","Do you still play the guitar?",[20,21,24]],["I've always been a fan of...","I have liked or enjoyed something for a long time.","Why do you watch all his movies?",[1,2,5]],["It had a great soundtrack.","","Why did you like that movie so much?",[21,22,25]],["It kept me on the edge of my seat.","","Was the action movie exciting?",[22,23,26]],["I couldn't stop watching it.","","Why did you stay up so late last night?",[23,24,27]],["It wasn't as good as I expected.","","Did you like the new restaurant?",[24,25,28]],["It was better than I thought it would be.","","Did you like the cheap hotel?",[25,26,29]]]},
-{level:"A2.1",ltr:true,id:"t2_body",ar:"Body Parts",en:"Body Parts - Updated.pdf, DR_LANGUAGES_Body_Parts_Pre_A2Plus.pdf, Discussion",ex:[["sore throat","Pain inside your throat.","I have a sore throat today."],["runny nose","When liquid comes out of your nose, often because of a cold.","I have a runny nose and a headache."],["breathe through","Use your nose or mouth to take air in and out.","It's hard to breathe through my nose."],["dizzy","Feeling as if you or the room is turning, so you may fall.","I felt dizzy while I was walking home."],["lost my balance","Could not keep my body steady, so I nearly fell or fell.","I lost my balance and fell."],["landed on my knee","Fell so that my knee hit the ground first.","I slipped and landed on my knee."],["needs to be checked","Someone must look at it carefully to see if anything is wrong.","Your arm needs to be checked."],["get some rest","Stop what you are doing and relax for a while.","You need to get some rest today."],["stay up late","Stay awake until late at night.","I often stay up late watching videos."],["spend too much time on","Use more time for something than is good or needed.","I spend too much time on my phone."],["missing out on","Not doing or enjoying something you would like to.","I don't like missing out on exercise."],["move around","Move your body or walk instead of sitting still.","Stand up and move around every hour."],["last but not least","The last thing you say, but it is also important.","Last but not least, drink enough water."],["unhealthy habit","Something you often do that is bad for your health.","Eating too much fast food is an unhealthy habit."],["stay active","Keep moving and exercising often.","I walk every day to stay active."],["My stomach hurts.","",""],["I have a headache.","",""],["I have a backache.","",""],["It's painful.","",""],["I have a sore throat.","",""],["I have the flu.","",""],["I have a runny nose.","",""],["I have an earache.","",""],["I feel dizzy.","",""],["I can't move my arm.","",""],["You should...","",""],["You shouldn't...","",""],["Why don't you...?","",""],["Try + -ing...","",""],["You need to...","",""]],lots:[["My stomach hurts.","","Why aren't you eating lunch?",[15,16,19]],["I have a headache.","","Why are you sitting in a quiet room?",[16,17,20]],["I have a backache.","","Why are you standing up?",[17,18,21]],["It's painful.","","How does your knee feel?",[18,19,22]],["I have a sore throat.","","Why are you speaking quietly?",[19,20,23]],["I have the flu.","","Why are you staying home today?",[20,21,24]],["I have a runny nose.","","Why do you need so many tissues?",[21,22,25]],["I have an earache.","","Why are you touching your ear?",[22,23,26]],["I feel dizzy.","","Why are you sitting down?",[23,24,27]],["I can't move my arm.","","What happened to your arm?",[24,25,28]]]},
-{level:"A2.1",ltr:true,id:"t2_education",ar:"Education",en:"Education - Pre-Lesson.pdf, Education discussion full.pdf, Education_Conversation_Final.pdf",ex:[["homework","School work that your teacher asks you to do at home.","I have a lot of homework today."],["assignments","Tasks or pieces of work that a teacher gives students.","We have two assignments this week."],["study for","Learn or review something to prepare for a test.","I need to study for my math test."],["solving problems","Finding answers to questions or difficulties.","I enjoy solving problems in math."],["subject","An area of knowledge that you study at school.","What is your favorite subject?"],["designs","Drawings or plans that show how something will look.","Jack enjoys creating new designs."],["make mistakes","Do or say things that are not correct.","I sometimes make mistakes when I speak English."],["meaning","What a word, sentence or idea tells you.","What is the meaning of this word?"],["write down","Put information on paper so you can remember it.","Write down the new words in your notebook."],["explains","Makes something clear or easy to understand.","Our teacher explains difficult ideas simply."],["I got it.","I understand it now.","Oh, I got it. Now I know the answer."],["by yourself","Alone, without help from another person.","Try to solve the question by yourself."],["improve","Make something better or become better at something.","I want to improve my English."],["regular practice","Doing something often to get better at it.","Regular practice helps me speak clearly."],["focus","Give your attention to one thing.","I can focus better in the library."],["dictionary","A book or online tool that gives the meanings of words.","Can I use your dictionary?"],["borrow","Take and use something, then give it back later.","Can I borrow your dictionary today?"],["good grades","High marks that show you have done well in schoolwork or tests.","I hope we get good grades in the test."],["School has been really busy this week.","",""],["I have a lot of homework to finish.","",""],["I have several assignments this week.","",""],["We have a test tomorrow.","",""],["I need to study for my test.","",""],["This subject is difficult for me.","",""],["I need more time to understand it.","",""],["Why do you think so?","",""],["I enjoy solving problems.","",""],["Some subjects are easier than others.","",""],["What's your favorite subject?","",""],["My favorite subject is...","",""]],lots:[["School has been really busy this week.","","Why are you so tired today?",[18,19,22]],["I have a lot of homework to finish.","","Can you watch a movie with us tonight?",[19,20,23]],["I have several assignments this week.","","Why are you staying in the library so late?",[20,21,24]],["We have a test tomorrow.","","Why is everyone studying so quietly?",[21,22,25]],["I need to study for my test.","","Are you coming to the party tonight?",[22,23,26]],["This subject is difficult for me.","","Why do you need help with math?",[23,24,27]],["I need more time to understand it.","","Are you ready to answer the question?",[24,25,28]],["Why do you think so?","","Do you agree that this is the best answer?",[25,26,29]],["I enjoy solving problems.","","Why do you like mathematics so much?",[26,27,0]],["Some subjects are easier than others.","","Do you get high marks in every class?",[27,28,1]]]},
-{level:"A2.1",ltr:true,id:"t2_opinions",ar:"Opinions & Preferences",en:"Opinions - Pre-Lesson.pdf, Opinions_Conversation_Final.pdf, opinions discussion.pdf",ex:[["I tend to choose...","I usually choose something.","I tend to choose funny films."],["I'm not really into...","I am not very interested in something.","I'm not really into action films."],["I see it differently.","I have a different opinion.","I see it differently. The story is interesting."],["I'm a fan of...","I like or enjoy something a lot.","I'm a fan of funny stories."],["uncomfortable","Not feeling physically comfortable or relaxed.","This chair is uncomfortable."],["pause","Stop something for a short time, then continue it.","Can you pause the film?"],["I totally agree.","I completely share your opinion.","I totally agree. This film is funny."],["I believe...","I think that something is true.","I believe this app is useful."],["subtitles","Words on a screen that show what people are saying.","English subtitles help me understand films."],["I'm not sure about that.","I am uncertain or do not completely agree.","I'm not sure about that. The film looks difficult."],["That's a good point.","That is a sensible idea or reason.","That's a good point. We can save time."],["I feel the same way.","I share your feelings or opinion.","I feel the same way. This story is exciting."],["accents","Ways of speaking that show where people come from.","Some accents are difficult to understand."],["It depends.","The answer or choice changes with the situation.","Do I watch films every day? It depends."],["It makes life easier.","It helps you do things with less difficulty.","I use an online dictionary. It makes life easier."],["I haven't thought about it.","I have not considered that idea before.","Using films to learn? I haven't thought about it."],["pronunciation","The way you say words and their sounds.","I want to improve my pronunciation."],["a piece of cake","Something that is very easy to do.","This exercise is a piece of cake."],["I believe it is important.","",""],["For me, English is very useful.","",""],["I don't think…","",""],["In my opinion,…","",""],["I hate…","",""],["I'm not a fan of…","",""],["What do you think?","",""],["What do you prefer?","",""],["Which one do you prefer?","",""],["Do you agree?","",""],["Why do you like it?","",""],["because it is…","",""]],lots:[["I believe it is important.","","Why do you study every day?",[18,19,22]],["For me, English is very useful.","","Why do you take language classes?",[19,20,23]],["I don't think…","","Will it rain heavily today?",[20,21,24]],["In my opinion,…","","What is the best city to visit for a holiday?",[21,22,25]],["I hate…","","Why are you not eating your lunch?",[22,23,26]],["I'm not a fan of…","","Do you like playing basketball on Fridays?",[23,24,27]],["What do you think?","","I painted this wall blue today, do you like it?",[24,25,28]],["What do you prefer?","","We can eat pizza or chicken tonight, are you hungry?",[25,26,29]],["Which one do you prefer?","","I found a red shirt and a blue shirt, do you like them?",[26,27,0]],["Do you agree?","","I think we should start working early tomorrow, right?",[27,28,1]]]},
-{level:"A2.1",ltr:true,id:"t2_tech",ar:"Technology & Time",en:"Phone_Use_Technology_Final.pdf, Technology discussion, pre technology ",ex:[["prefer texting to calling","Like sending messages more than making phone calls.","I prefer texting to calling when I am busy."],["That makes sense","I understand that, and it seems like a good idea.","You prefer texting? That makes sense."],["nowadays","At the present time; these days.","Nowadays, many people work from home."],["socket","A place in a wall where you put a plug to get power.","There is a socket next to the TV."],["plug my charger in","Put my charger's plug into a socket so it gets power.","I'll plug my charger in here."],["unplug my charger","Pull my charger's plug out of the socket.","I'll unplug my charger now."],["waste a lot of time","Spend a long time doing things that are not useful.","These videos can waste a lot of time."],["keep getting","Get something again and again.","I keep getting work messages."],["distracting","Making it hard to think about what you are doing.","These messages are distracting."],["notifications","Short messages from apps that tell you about something new.","I get too many notifications."],["internet connection","A link that lets your phone or computer use the internet.","My internet connection is slow today."],["download an app","Get an app from the internet onto your phone or computer.","I need to download an app for my watch."],["connect to Wi-Fi","Join a Wi-Fi network to use the internet.","I usually connect to Wi-Fi at home."],["repair shop","A place where people fix broken things.","I'll take my watch to a repair shop."],["I'm done checking it","I have finished looking at it to see if it works or is correct.","I'm done checking it. Let's watch the movie."],["I prefer texting to calling","",""],["My battery is low","",""],["I spend too much time on my phone","",""],["How much time do you spend online every day?","",""],["I usually check my phone when I wake up","",""],["I use social media every day","",""],["I enjoy using social media on my phone","",""],["It can waste a lot of time","",""],["Spending too much time on my phone can be bad for my eyes","",""],["I'm trying to spend less time on my phone","",""],["I often need my phone for work","",""],["It makes life easier","",""],["It saves time","",""],["I can find information quickly online","",""],["It helps me learn new things","",""]],lots:[["I prefer texting to calling","","Do you want me to call you tonight?",[15,16,19]],["My battery is low","","Can you talk for a while?",[16,17,20]],["I spend too much time on my phone","","Why do your eyes hurt today?",[17,18,21]],["How much time do you spend online every day?","","I love reading the news online.",[18,19,22]],["I usually check my phone when I wake up","","When do you read your new messages?",[19,20,23]],["I use social media every day","","Do you use Facebook or Instagram?",[20,21,24]],["I enjoy using social media on my phone","","What do you do on the bus?",[21,22,25]],["It can waste a lot of time","","Why did you delete that game?",[22,23,26]],["Spending too much time on my phone can be bad for my eyes","","Why are you putting your phone away?",[23,24,27]],["I'm trying to spend less time on my phone","","You haven't replied to my message.",[24,25,28]]]},
-{level:"A2.1",ltr:true,id:"t2_travel",ar:"Travelling",en:"Travelling - Pre-Lesson.pdf, Travelling_Conversation_Neat.pdf, travelling discussion new.pdf",ex:[["vacation","Time away from work or school to rest or travel.","I really need a vacation."],["explore","Visit a place and look around to discover more about it.","We want to explore the city."],["book our flights","Arrange and pay for our places on a plane.","We need to book our flights today."],["available","Ready for someone to use or book.","Do you have any rooms available?"],["per night","For each night you stay.","The room costs eighty dollars per night."],["included","Provided as part of the price or service.","Is breakfast included?"],["reservation","An arrangement to keep a room, seat or table for you.","I have a reservation in my name."],["packing my bags","Putting clothes and other things into bags for a trip.","I’m packing my bags for the holiday."],["at the last minute","Just before something starts or must be done.","I packed my bag at the last minute."],["passport","An official document you use when traveling to another country.","Don’t forget your passport."],["catch the bus","Get on the bus before it leaves.","Hurry up! We need to catch the bus."],["missed my flight","Arrived too late to get on my plane.","I missed my flight yesterday."],["on time","At the planned or expected time; not late.","Our flight is on time."],["Gate","The place in an airport where you wait to board your plane.","Our plane leaves from Gate 12."],["all set","Ready to go or start something.","Our bags are packed. We’re all set."],["delayed","Happening later than planned.","Our flight is delayed."],["canceled","Stopped from happening as planned.","My train was canceled yesterday."],["luggage","The bags and suitcases you take when you travel.","I need some help with my luggage."],["I really need a vacation. 10. Let’s look online.","",""],["Start packing my bags. 29. We’re all set.","",""],["We’re not leaving until Friday. 30. Our flight is delayed.","",""],["Don’t forget your passport. 31. How long is the delay?","",""],["We’ll check everything before we leave. 33. Let’s check the map.","",""],["We need to catch the bus. 34. Is there a train?","",""],["What time is our flight? 35. How long does it take?","",""],["Someone will come and fix it. 55. Deal!","",""],["Let’s walk around the city center.","",""],["I really need a vacation. I’ve been so busy","",""],["And we need to book a hotel room. Let’s look lately. online.","",""],["Me too. I really miss traveling. Why don’t we","",""]],lots:[["I really need a vacation. 10. Let’s look online.","","Why are you so tired lately? Q: How can we find cheap flight tickets?",[18,19,22]],["Start packing my bags. 29. We’re all set.","","I am ready to help, what do you need? Q: Do we have everything we need for the trip?",[19,20,23]],["We’re not leaving until Friday. 30. Our flight is delayed.","","Are we traveling early tomorrow morning? Q: Why are we still waiting in the airport?",[20,21,24]],["Don’t forget your passport. 31. How long is the delay?","","I have my clothes and my phone, am I missing anything? Q: The plane will not arrive on time today, did you know?",[21,22,25]],["We’ll check everything before we leave. 33. Let’s check the map.","","Did you turn off the oven in the kitchen? Q: I do not know where we are, do you?",[22,23,26]],["We need to catch the bus. 34. Is there a train?","","Why are you running so fast? Q: We need to travel to the next city tomorrow, how will we go?",[23,24,27]],["What time is our flight? 35. How long does it take?","","We must be at the airport early tomorrow, right? Q: We will travel by bus to the beach, is that okay?",[24,25,28]],["Someone will come and fix it. 55. Deal!","","The television is not working, did you tell them? Q: Let's share the cost of the hotel, do you agree?",[25,26,29]],["Let’s walk around the city center.","","What should we do this beautiful afternoon?",[26,27,0]]]},
-{level:"A2.1",ltr:true,id:"t2_work",ar:"Work & Jobs",en:"Work and Jobs - Pre-Lesson.pdf, Work_Jobs_New_Illustrations.pdf, work discussion.pdf",ex:[["customer service","Helping customers with questions or problems.","I work in customer service."],["colleagues","The people you work with.","My colleagues are very helpful."],["sales department","The part of a company that sells its products or services.","He works in the sales department."],["prepare reports","Write and organize information about work or results.","I prepare reports every Friday."],["work from home","Do your job at home instead of going to the workplace.","I work from home twice a week."],["convenient","Easy or useful for you and your situation.","Working near my home is convenient."],["focus","Give your attention to one thing.","I need a quiet place to focus."],["work overtime","Work more hours than your usual working hours.","I sometimes work overtime."],["task","A piece of work that you need to do.","I have one more task to finish."],["on time","At the planned time, without being late.","I always arrive at work on time."],["stay organized","Keep your work and plans in a clear, tidy order.","A daily plan helps me stay organized."],["meetings","Times when people come together to discuss something.","We have meetings every Monday."],["advice","Ideas or suggestions about what you should do.","My manager gives me useful advice."],["dealing with","Handling a person, situation or problem.","Dealing with customers is part of my job."],["solutions","Answers to problems or ways to solve them.","We need to find better solutions."],["experience","Knowledge or skill you get from doing something.","This job gives me useful experience."],["skills","Abilities that help you do something well.","I want to learn new skills."],["achieve our goals","Succeed in doing the things we want to do.","We work hard to achieve our goals."],["I’m having a busy day today.","",""],["My work has been really busy this week.","",""],["It sounds like you have a lot to do.","",""],["What kind of work do you do?","",""],["I work in customer service.","",""],["Solve customers’ problems.","",""],["How long have you worked there?","",""],["I’ve worked there for three years.","",""],["I’ve learned many useful things.","",""],["I enjoy working with my colleagues.","",""],["Have a good relationship with colleagues.","",""],["A good team can help you enjoy your job more.","",""]],lots:[["I’m having a busy day today.","","Why are you eating lunch at your desk?",[18,19,22]],["My work has been really busy this week.","","Why did you work late every evening?",[19,20,23]],["It sounds like you have a lot to do.","","Do you understand why I am so stressed today?",[20,21,24]],["What kind of work do you do?","","Can you tell me about your job?",[21,22,25]],["I work in customer service.","","Which department are you in?",[22,23,26]],["Solve customers’ problems.","","What do you do when a product is broken?",[23,24,27]],["How long have you worked there?","","Did you know I work at the new bank?",[24,25,28]],["I’ve worked there for three years.","","Are you a new employee in this hospital?",[25,26,29]],["I’ve learned many useful things.","","Do you like your new training course?",[26,27,0]],["I enjoy working with my colleagues.","","Do you like the people in your office?",[27,28,1]]]},
-{level:"A1.2",ltr:true,id:"t3_directions",ar:"Directions",en:"Directions_Lesson..pdf",ex:[["Excuse me, is there a pharmacy around here?","",""],["Great, thanks a lot.","",""],["Excuse me, I need to find an ATM. Can you help me?","",""],["Thank you so much for your help.","",""],["Hello, would you mind telling me where the post office is?","",""],["Oh, it's not far from here. Can you see the museum next to the bank?","",""],["Yes, of course I can see it.","",""],["Well, the post office is opposite the museum. It's right on the corner.","",""],["I see, it's quite close. Thanks for your kindness. Have a nice day!","",""]],lots:[["Great, thanks a lot.","","Excuse me, is there a pharmacy around here?",[1,2,5]],["Thank you so much for your help.","","Excuse me, I need to find an ATM. Can you help me?",[3,4,7]],["Oh, it's not far from here. Can you see the museum next to the bank?","","Hello, would you mind telling me where the post office is?",[5,6,0]],["Yes, of course I can see it.","","Oh, it's not far from here. Can you see the museum next to the bank?",[6,7,1]]]},
-{level:"A1.2",ltr:true,id:"t3_doctor",ar:"At the Doctor",en:"Doctor.pdf, Simple present 2.pdf",ex:[["Present Simple Questions & Interactive Activities","",""],["Hello, what's your name?","",""],["My name is Adam.","",""],["How are you today?","",""],["I’m not feeling well.","",""],["What’s the problem?","",""],["My head hurts me. I have a headache.","",""],["When did it start?","",""],["It started yesterday.","",""],["Do you have a fever?","",""],["Yes, I do.","",""],["Do you feel tired?","",""],["Yes, I feel very tired.","",""],["You should take this medicine.","",""],["Okay, thank you.","",""],["You should rest and drink water.","",""],["Get well soon.","",""],["What’s the matter?","",""],["I have a stomachache.","",""],["I have a cold.","",""],["What did you eat?","",""],["Do you have a cough?","",""],["I ate fast food.","",""]],lots:[["My name is Adam.","","Hello, what's your name?",[2,3,6]],["I’m not feeling well.","","How are you today?",[4,5,8]],["My head hurts me. I have a headache.","","What’s the problem?",[6,7,10]],["It started yesterday.","","When did it start?",[8,9,12]],["Yes, I do.","","Do you have a fever?",[10,11,14]],["Yes, I feel very tired.","","Do you feel tired?",[12,13,16]],["I have a stomachache.","","What’s the matter?",[18,19,22]],["Do you have a cough?","","What did you eat?",[21,22,2]]]},
-{level:"A1.2",ltr:true,id:"t3_neighbors",ar:"Meeting New Neighbors",en:"Discussion_New_Neighbors.pdf, Understand Natives_تحديات في إكتساب اللغات.pdf, Week 1 - Neighbors.pdf",ex:[["This box is too heavy.","",""],["I can help.","",""],["Can we help you?","",""],["You have so many boxes.","",""],["You don’t mind?","",""],["We don’t mind at all.","",""],["We are happy to help.","",""],["How are you this morning?","",""],["How is it going?","",""],["I am a little bit tired.","",""],["You’re welcome.","",""],["This is my wife, Sue.","",""],["It’s very nice to meet you.","",""],["Nice to meet you, too.","",""],["I would like you to meet…","",""],["This is my husband, David.","",""],["This is our daughter, Tina.","",""],["You must be the new family.","",""],["Would you like to come in?","",""],["Would you like to sit down?","",""],["Do you want to join us?","",""],["We are going to the supermarket.","",""],["I am so happy you invited me.","",""],["We live in the next apartment.","",""],["I moved in yesterday.","",""],["I live right next door.","",""],["I don’t know anybody else here.","",""],["Have you finished moving everything?","",""],["I’ve been cleaning all day.","",""],["Is that a good time?","",""]],lots:[["This box is too heavy.","","Would you like to come In / Go ?",[0,1,4]],["I can help.","","Would you like to sit Down / Turn ?",[1,2,5]],["Can we help you?","","May I Speak / Repeat with Mary, please?",[2,3,6]],["You have so many boxes.","","Are you Busy / Straight ?",[3,4,7]],["You don’t mind?","","Would you like to come __________?",[4,5,8]],["We don’t mind at all.","","May I __________ with Mary, please?",[5,6,9]],["We are happy to help.","","Are you __________?",[6,7,10]],["How are you this morning?","","What is Jack doing at the park?",[7,8,11]]]},
-{level:"A1.2",ltr:true,id:"t3_phone",ar:"Making a Phone Call",en:"DISCUSSION - PHONE CALL CONVERSATION.pdf, Phone Call Conversation - Final.pdf, With headlines",ex:[["He is busy at work.","",""],["Hold on a second, please.","",""],["I am calling to say hello.","",""],["As far as I remember,","",""],["Feel free to come whenever you","",""],["I need to hang up now, but I will call","",""],["Change one word","Repeat each sentence. Change only one word each time.",""],["Hello, this is Adam. Can I talk to John,","",""],["Great. I am calling to say hello. I wanted please? to ask you a question.","",""],["I am sorry, but John is away","",""],["Are you free this evening? on a second, please.","",""],["Yes, I am free after work. As far as I","",""],["Okay, I’m waiting for him. remember, we agreed to meet tonight, right?","",""],["Hello, Adam, it’s John here. Thank you for","",""],["Hello, John! Is it a good time to talk, or are you busy now?","",""],["I am asking if it’s a good time to talk right you soon! now.","",""],["Same here! Thank you for calling today.","",""],["Yes, now is perfect for me.","",""],["Why can't he talk right now?","",""],["Was he waiting for you?","",""],["Yes, he was waiting for me.","",""],["What is he doing?","",""],["Oh, and what about your brother?","",""],["Yes, he was waiting for him.","",""],["Did you ask him to wait?","",""],["Why can't you hear me?","",""],["Yes, I said, \"Hold on a second, please.\"","",""],["The connection is bad, and I can't hear you well.","",""],["Can you repeat it, please?","",""],["I said that the connection is bad, and I can't hear you well.","",""]],lots:[["Hello, Adam, it’s John here. Thank you for","","Okay, I’m waiting for him. remember, we agreed to meet tonight, right?",[13,14,17]],["I am asking if it’s a good time to talk right you soon! now.","","Hello, John! Is it a good time to talk, or are you busy now?",[15,16,19]],["Was he waiting for you?","","Why can't he talk right now?",[19,20,23]],["He is busy at work.","","Was he waiting for you?",[0,1,4]],["Oh, and what about your brother?","","What is he doing?",[22,23,26]],["He is busy at work.","","Oh, and what about your brother?",[0,1,4]],["Why can't you hear me?","","Did you ask him to wait?",[25,26,29]],["Yes, I said, \"Hold on a second, please.\"","","Why can't you hear me?",[26,27,0]]]},
-{level:"A1.2",ltr:true,id:"t3_restaurant",ar:"At the Restaurant",en:"Restaurant, Restaurant_Dialogue.pdf",ex:[["Hello, how can I help you?","",""],["Hello, I would like a table for four, please.","",""],["Of course. Please follow me.","",""],["Here is a table for four.","",""],["Could you give us the menu, please?","",""],["Yes, of course. Here you are.","",""],["Can I get you anything to drink?","",""],["Just water for me.","",""],["I'll have a lemonade.","",""],["I'll have a milkshake.","",""],["I'll have an orange juice.","",""],["Great, I'll be right back. Are you ready to order?","",""],["Yes, we are.","",""],["I'll have the grilled chicken and a salad.","",""],["Would you like a starter, sir?","",""],["Yes, I'd like the vegetable soup.","",""],["For starter, I'd like the vegetable soup. For the main course, I'd like the grilled fish.","",""],["I'll have the chicken soup and the lasagna.","",""],["I'll have the chicken soup, the grilled chicken, and some salad.","",""],["Excellent, I'll be right back.","",""],["Wait for it to cool down before you eat it.","",""],["The grilled chicken tastes delicious, doesn't it, Paul?","",""],["Yes, Dad, it does indeed.","",""],["What about your lasagna, Amy?","",""],["I love it. It's my favourite dish.","",""],["How is your fish, Mom?","",""],["I'm so glad we came to this restaurant.","",""],["Could you please pass me the salt, Paul?","",""],["Here you are, Mom.","",""],["Did you enjoy your meal?","",""]],lots:[["Hello, I would like a table for four, please.","","Hello, how can I help you?",[1,2,5]],["Yes, of course. Here you are.","","Could you give us the menu, please?",[5,6,9]],["Just water for me.","","Can I get you anything to drink?",[7,8,11]],["Yes, we are.","","Great, I'll be right back. Are you ready to order?",[12,13,16]],["Yes, I'd like the vegetable soup.","","Would you like a starter, sir?",[15,16,19]],["Yes, Dad, it does indeed.","","The grilled chicken tastes delicious, doesn't it, Paul?",[22,23,26]],["I love it. It's my favourite dish.","","What about your lasagna, Amy?",[24,25,28]],["I'm so glad we came to this restaurant.","","How is your fish, Mom?",[26,27,0]]]},
-{level:"A1.2",ltr:true,id:"t3_shopping",ar:"Shopping",en:"Shopping - Final.pdf, Shopping.pdf, Simple_Present 1_Workbook.pdf.pdf",ex:[["Hello! Can I help you?","",""],["Yes, please. Can you show me this","",""],["It doesn’t fit. I think I need another one.","",""],["No problem, I’ll get you a larger size.","",""],["Of course. Do you want to try it on?","",""],["Now it fits me. I like it. I’ll take it.","",""],["Yes, but is there a medium size?","",""],["Let me check… Yes, here you are.","",""],["Can I pay in cash or by Visa?","",""],["Thank you. Is this new?","",""],["Either is fine.","",""],["Yes, it just arrived.","",""],["Okay, I’ll pay by Visa. Can I have a","",""],["Okay, but I need better quality. What is receipt? this made of?","",""],["Of course. Here you are.","",""],["It’s made of cotton.","",""],["How much is it?","",""],["If there is a problem, can I return this?","",""],["It is 100 dollars.","",""],["Yes, of course.","",""],["Hmm, okay. But it's too expensive. Do you have something cheaper? Do you have any","",""],["What is the return policy? offers?","",""],["You can return it within 14 days.","",""],["Yes, there is a discount today.","",""],["Great. And can I get a refund?","",""],["Nice. Can I try this on?","",""],["Yes, with the receipt.","",""],["Sure. The fitting room is over there.","",""],["Yes, please. Can you show me this T-shirt?","",""],["Okay, but I need better quality. What is this made of?","",""]],lots:[["Yes, please. Can you show me this","","Hello! Can I help you?",[1,2,5]],["Now it fits me. I like it. I’ll take it.","","Of course. Do you want to try it on?",[5,6,9]],["Let me check… Yes, here you are.","","Yes, but is there a medium size?",[7,8,11]],["Thank you. Is this new?","","Can I pay in cash or by Visa?",[9,10,13]],["Either is fine.","","Thank you. Is this new?",[10,11,14]],["Of course. Here you are.","","Okay, but I need better quality. What is receipt? this made of?",[14,15,18]],["If there is a problem, can I return this?","","How much is it?",[17,18,21]],["It is 100 dollars.","","If there is a problem, can I return this?",[18,19,22]]]},
-{level:"B1",ltr:true,id:"t4_expressions",ar:"Expressions in Different Situations",en:"Expressions in different situations.pdf, expressions_activities.pdf",ex:[["Expressions in different situations","",""],["I got a new phone.","",""],["Did you hear what happened?","",""],["No. What happened?","",""],["Tom lost his keys.","",""],["Did you hear the news?","",""],["No. What is it?","",""],["We have no homework today.","",""],["Guess what I just found out.","",""],["Our teacher is absent today.","",""],["You won't believe what the manager told me.","",""],["Really? What did he say?","",""],["We can go home early.","",""],["Are you listening to me?","",""],["Yes, I am.","",""],["I'm talking to you.","",""],["Look at this! Look at this!","",""],["Wow! It's beautiful.","",""],["Let me repeat myself.","",""],["How many times do I have to tell you this?","",""],["Sorry. I forgot.","",""],["You got a minute?","",""],["Can I take a look at your paper?","",""],["Yes, of course.","",""],["Can I take a look at this?","",""],["What are you listening to?","",""],["I'm listening to music.","",""],["It's too crowded in here.","",""],["Let's go outside.","",""],["What's your point?","",""]],lots:[["No. What happened?","","Did you hear what happened?",[3,4,7]],["Tom lost his keys.","","No. What happened?",[4,5,8]],["No. What is it?","","Did you hear the news?",[6,7,10]],["We have no homework today.","","No. What is it?",[7,8,11]],["We can go home early.","","Really? What did he say?",[12,13,16]],["Yes, I am.","","Are you listening to me?",[14,15,18]],["Sorry. I forgot.","","How many times do I have to tell you this?",[20,21,24]],["Can I take a look at your paper?","","You got a minute?",[22,23,26]]]},
-{level:"B1",ltr:true,id:"t4_freetime",ar:"Free Time & Hobbies",en:"DR_LANGUAGES_Free_Time_and_Hobbies.pdf, Discussion, Pre Free_Time_and_Hobbies_Illustrated.pdf",ex:[["I'm finally enjoying my free time.","",""],["I love drawing, swimming, and running.","",""],["I usually ride my bicycle in the park.","",""],["I sometimes go for a walk there.","",""],["My friends and I often have picnics in the park.","",""],["We play football and get some exercise.","",""],["My family often goes to the beach.","",""],["I'd love to do that.","",""],["I'm feeling happy, but I'm a little tired.","",""],["I cleaned my apartment yesterday.","",""],["The kitchen took the longest.","",""],["I cleaned the fridge, the oven, and the microwave.","",""],["I made my bed and organized my wardrobe.","",""],["I have a sofa, a chair, a table, a lamp, and a TV.","",""],["I also have a small desk by the window.","",""],["I take the stairs every day.","",""],["My neighbor is very friendly and kind.","",""],["Good neighbors are important.","",""],["I couldn't find my key.","",""],["It was on the table next to the door.","",""],["I felt relaxed after I found it.","",""],["I'm a little hungry, though.","",""],["Let's get something to eat.","",""],["We can watch TV at my home.","",""],["Hey, Sam! How is your","",""],["Really? I sometimes go for a weekend going? walk there.","",""],["Pretty good! I’m finally","",""],["My friends and I often have enjoying my free time. picnics in Central Park.","",""],["Nice! Do you have any","",""],["That sounds great! Who hobbies? usually goes with you?","",""]],lots:[["I'm finally enjoying my free time.","","How do you usually spend your free time?",[0,1,4]],["I love drawing, swimming, and running.","","What hobbies do you enjoy?",[1,2,5]],["I usually ride my bicycle in the park.","","What do you usually do on the weekend?",[2,3,6]],["I sometimes go for a walk there.","","Do you sometimes visit the park?",[3,4,7]],["My friends and I often have picnics in the park.","","What do you usually do with your friends?",[4,5,8]],["We play football and get some exercise.","","What do you do during a picnic?",[5,6,9]],["My family often goes to the beach.","","What does your family do during the holidays?",[6,7,10]],["I'd love to do that.","","Would you like to come with us one day?",[7,8,11]],["I'm feeling happy, but I'm a little tired.","","How are you feeling today?",[8,9,12]],["I cleaned my apartment yesterday.","","What did you do yesterday?",[9,10,13]]]},
-{level:"B1",ltr:true,id:"t4_team",ar:"A New Team",en:"DR_LANGUAGES_New_Team_Final.pdf, Discussion, New_Team_Illustrated.pdf",ex:[["I'm not sure whether","Use this when you do not know which of two things is true.","I'm not sure whether we meet on Monday or Tuesday."],["never mind","Say this to tell someone that a small problem is OK.","Never mind. I can pick up the pens."],["without a doubt","Use this when you feel completely sure about something.","Without a doubt, this is the right road."],["colleague","Someone you work with.","My new colleague sits next to me."],["in great shape","Strong and healthy, especially because you exercise.","My brother runs every day. He's in great shape."],["talkative","Someone who is talkative likes to talk a lot.","Ali is talkative when he's with friends."],["I know what you're thinking","Say this when you think you can guess someone's idea.","I know what you're thinking. You want some cake!"],["impatient","Finding it hard to wait calmly.","I get impatient when the line is long."],["careless mistakes","Things you get wrong because you do not pay enough attention.","I make careless mistakes when I hurry."],["experience","What you learn by doing something over time.","Our manager has years of experience."],["have a lot in common","Like many of the same things or share similar experiences.","We have a lot in common. We both love tennis and swimming."],["within two minutes","Before two minutes pass, or just as they end.","Our meeting will start within two minutes."],["I forgot. I'm not sure whether it's August 10th or August 12th.","",""],["I know you had a lot to do yesterday.","",""],["Please hurry up!","",""],["We'll be on time.","",""],["I don't like being late.","",""],["We still have a few minutes.","",""],["That's great. It's important to be fit.","",""],["A long beard","",""],["I know what you're thinking about.","",""],["Organized and careful","",""],["Serious or funny","",""],["Quiet at first","",""],["He becomes talkative","",""],["He's confident, but he's never rude.","",""],["Nervous and impatient","",""],["Careless","",""],["What about the...?","",""],["Beautiful and attractive","",""]],lots:[["I forgot. I'm not sure whether it's August 10th or August 12th.","","When is your appointment?",[12,13,16]],["I know you had a lot to do yesterday.","","Are you upset that I didn't finish the report?",[13,14,17]],["Please hurry up!","","Is everyone on the bus?",[14,15,18]],["We'll be on time.","","Should we call and say we're late?",[15,16,19]],["I don't like being late.","","Why do you always leave home early?",[16,17,20]],["We still have a few minutes.","","Do we need to run to the classroom?",[17,18,21]],["That's great. It's important to be fit.","","I started walking every morning. What do you think?",[18,19,22]],["Without a doubt","Use this when you feel completely sure about something.","Do you think Sara is the right person for the job?",[2,3,6]],["A long beard","","How can I recognize the new manager?",[19,20,23]],["I know what you're thinking about.","","Are you worried that the plan is too expensive?",[20,21,24]]]},
-{level:"B1",ltr:true,id:"t4_transport",ar:"Transportation",en:"Discussion , Transportation - Final.pdf, Transportation_Illustrated.pdf",ex:[["missed my bus","I arrived too late to get on my bus.","I missed my bus this morning."],["stuck in traffic","Moving very slowly or unable to move because there are so many cars.","Our bus is stuck in traffic."],["get off","Leave a bus or train at a stop.","We get off the bus near the park."],["public transport","Buses, trains, and other services that people can use to travel.","I use public transport to get to work."],["parking space","A place where you can leave your car.","I found a parking space near the office."],["across the street from","On the other side of the road from a place.","The station is across the street from the bank."],["ticket machine","A machine you use to buy a ticket.","I bought my train ticket from the ticket machine."],["software company","A business that makes programs for computers or phones.","My uncle works for a software company."],["deadline","The latest time or date when you must finish something.","Our deadline is Friday."],["higher salary","More money paid regularly for doing a job.","The new job offers a higher salary."],["career opportunities","Chances to find a new job or move to a better position at work.","This course could give me more career opportunities."],["applied for","Asked for a job by sending information about yourself.","I applied for a job at the station."],["job interview","A meeting where someone asks you questions to see if you are right for a job.","I have a job interview on Tuesday."],["improve my skills","Get better at something I can do.","I take classes to improve my skills."],["work-life balance","Having enough time for both your job and your life outside work.","My new job gives me a good work-life balance."],["look tired","",""],["miss the bus","",""],["be stuck in traffic","",""],["get off the bus","",""],["take the train","",""],["How long does it take?","",""],["ride a bike","",""],["prefer A to B","",""],["look for a parking space","",""],["the best way to get to...","",""],["across the street","",""],["be on time","",""],["work full-time","",""],["apply for a job","",""],["have a job interview","",""]],lots:[["look tired","","Why do you look tired?",[15,16,19]],["miss the bus","","Why were you late for work?",[16,17,20]],["be stuck in traffic","","Why is the bus late?",[17,18,21]],["get off the bus","","Where should I get off the bus?",[18,19,22]],["take the train","","How do you usually get to work?",[19,20,23]],["How long does it take?","","How long does it take to get to work?",[20,21,24]],["ride a bike","","Do you ride a bike to work?",[21,22,25]],["prefer A to B","","Do you prefer the bus or the train?",[22,23,26]],["look for a parking space","","Why are you driving around the block?",[23,24,27]],["the best way to get to...","","What's the best way to get to the airport?",[24,25,28]]]},
-{level:"B1",ltr:true,id:"t4_weather",ar:"Weather & Family",en:"Discussion Weather&Family.pdf, Weather_Family_Final.pdf, pre Weather_Family_Final_Cards.pdf",ex:[["It's a sunny day.","",""],["It's beautiful outside.","",""],["My favorite season is summer.","",""],["I enjoy walking when it's sunny.","",""],["I don't like rainy days.","",""],["It's getting colder.","",""],["The weather at home is much better.","",""],["Are you the youngest?","",""],["Like father, like son!","",""],["I love my family so much.","",""],["They are very close to me.","",""],["We spend a lot of time together.","",""],["They are very supportive.","",""],["We forgot to talk about ourselves.","",""],["I'm glad to hear that!","",""],["Before it gets cold.","",""],["What's the weather like today?","",""],["No, I don't, and I don't like rainy days.","",""],["It's a sunny day. The sun is shining, and the","",""],["Yes, the weather is nice today. It's a lovely","",""],["No, not yet. But the weather is changing. It's day. It's beautiful outside. getting colder.","",""],["Do you like hot weather? My favorite season","",""],["I like it when it's warm, but I prefer it when","",""],["It's 25 degrees. It's not hot yet. It's just nice.","",""],["He is a doctor, just like our dad. way, who do you live with?","",""],["That's great. By the way, we forgot to talk","",""],["I have one brother and two sisters. about ourselves. Are you in a relationship?","",""],["No, I'm single right now. What about you? Are you engaged?","",""],["Actually, I got married!","",""],["So, what does your brother do?","",""]],lots:[["It's a sunny day.","","What's the weather like today?",[0,1,4]],["It's beautiful outside.","","What do you think of the weather right now?",[1,2,5]],["My favorite season is summer.","","Which season do you like the most?",[2,3,6]],["I enjoy walking when it's sunny.","","What do you like to do on a sunny day?",[3,4,7]],["I don't like rainy days.","","Do you like rainy days?",[4,5,8]],["It's getting colder.","","Is the weather changing?",[5,6,9]],["The weather at home is much better.","","How is the weather where you live compared to here?",[6,7,10]],["Are you the youngest?","","Are you the oldest in your family?",[7,8,11]],["Like father, like son!","","Does your brother work as a doctor like your dad?",[8,9,12]],["I love my family so much.","","Do you love your family so much?",[9,10,13]]]},
-{level:"B1",ltr:true,id:"t4_whichbuy",ar:"Which One Should I Buy",en:"Discussion, Which One Should I Buy - Final.pdf, Which_One_Should_I_Buy_Illustrated.pdf",ex:[["I didn't expect to see you here","Say this when you are surprised to meet someone in a place.","Hi, Omar! I didn't expect to see you here."],["made of","Use this to say what material something has in it.","This chair is made of wood."],["leather","A material made from animal skin and used for bags, belts, and shoes.","I like this brown leather backpack."],["look around","Visit different parts of a place to see what is there.","Let's look around before we buy a bag."],["taking notes","Writing down important ideas so you can remember them.","This notebook is good for taking notes."],["I'll take the first one","Say this when you decide to buy the first of the things you looked at.","I like both bags, but I'll take the first one."],["more space","Extra room to put things in.","The purple pencil case has more space inside."],["narrow","Small from one side to the other.","The narrow ruler fits in my pencil case."],["weighs more than","Is heavier than something else.","The glass lunch box weighs more than the plastic one."],["less expensive than","Costs less money than something else.","The silver bottle is less expensive than the gold one."],["furniture section","The part of a store where you can buy things like chairs and tables.","The sofas are in the furniture section."],["traditional","Made or done in a way people have known for a long time.","This wooden chair has a traditional design."],["similar to","Like something else in one or more ways.","This table is similar to the one in our kitchen."],["belong to","Be owned by someone.","Does this backpack belong to you?"],["rough","Having a surface that feels uneven when you touch it.","This cutting board feels rough."],["I didn't expect to see you here.","",""],["I'm looking for...","",""],["What do you think of...?","",""],["What is it made of?","",""],["It's made of...","",""],["How much does it cost?","",""],["That's a good price.","",""],["Let's look at one more.","",""],["What about...?","",""],["I don't think it's good for...","",""],["Which one do you like better?","",""],["I prefer... because...","",""],["Let's look around.","",""],["It's good for...","",""],["I'll take the first one.","",""]],lots:[["I didn't expect to see you here.","","Why are you surprised?",[15,16,19]],["I'm looking for...","","Can I help you?",[16,17,20]],["What do you think of...?","","What do you think of this bag?",[17,18,21]],["What is it made of?","","What is the bag made of?",[18,19,22]],["It's made of...","","Is the brown bag made of plastic?",[19,20,23]],["How much does it cost?","","How much does this bag cost?",[20,21,24]],["That's a good price.","","The bag is fifty dollars. Is that okay?",[21,22,25]],["Let's look at one more.","","Do you want to buy this bag now?",[22,23,26]],["What about...?","","What about this brown bag?",[23,24,27]],["I don't think it's good for...","","Is this heavy bag good for school?",[24,25,28]]]},
-{level:"B2",ltr:true,id:"t5_bakery",ar:"The Bakery Deal",en:"The Bakery Deal - Discussion.pdf, The Bakery Deal.pdf, The_Bakery_Deal_B2_Vocabulary_Revised.pdf",ex:[["Franchise","A business arrangement in which a company allows another person or business to use its name, products, and","She is thinking about buying a franchise because she wants to run her own business."],["Legally binding","Officially enforceable by law, so the people or organisations involved are required to follow the agreement.","The agreement becomes legally binding once both sides have signed it."],["Reach a compromise","To end a disagreement by finding a solution that each side can accept, even if neither side gets everything it wanted.","We did not agree at first, but we eventually reached a compromise."],["Public pressure","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","The company changed its policy after facing public pressure."],["Petition","A formal written request, usually signed by many people, asking an organisation or authority to do something or","A group of residents started a petition to stop the local park from closing."],["Limited mobility","Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance.","The building has a lift for visitors with limited mobility."],["On second thought","An expression used when someone changes their mind after thinking about a decision again.","I was going to book the later flight, but on second thought, the morning one is more convenient."],["Couldn't care less","An informal expression meaning that someone is completely uninterested in something.","I couldn't care less about the brand; I just want something reliable."],["Provided that","A phrase meaning 'only if'; it introduces a condition that must be met for something else to happen.","You can borrow my laptop provided that you look after it."],["Heading in the right direction","Making progress towards the result or goal that is wanted.","We still have a lot to do, but I think we're heading in the right direction."],["As far as you're concerned","An expression used to refer to someone's opinion, attitude, or view of a particular situation.","As far as I'm concerned, we should tell them the truth."],["Lose its identity","To stop having the special qualities or character that make a place, organisation, or thing different from others.","The neighbourhood may lose its identity if all the traditional shops are replaced."],["little by little","Unused: heading in the right direction; as far as you’re “mobile.”","The new building has facilities for people with limited"],["An expression used when someone changes their mind after thinking about a decision again.","",""],["An informal expression meaning that someone is completely uninterested in something.","",""],["Making progress towards the result or goal that is wanted.","",""],["An expression used to refer to someone's opinion, attitude, or view of a particular situation.","",""],["Have you heard that Hassan’s Bakery has N","",""],["Would they actually promise that? Would it been offered a franchise deal? be legally binding?","",""],["Yes. They want to open ten new branches, S","",""],["I hope so. No matter what happens, the original shop on Baker Street should stay open.","",""],["That makes sense. As a result, they’re thinking about using cheaper ingredients.","",""],["Then the new branches should be easy to get into as well.","",""],["Are they? I couldn’t care less about a new logo, but the taste shouldn’t change.","",""],["They should. Do you think I should email the owners about it?","",""],["Many customers feel the same. There’s already some public pressure on the owners to N","",""],["I’ve seen the online petition. Hundreds of S","",""],["I will. They’ve already improved a few things people have signed it. little by little.","",""],["So, as far as you’re concerned, the owners N","",""]],lots:[["Yes. They want to open ten new branches, S","","Would they actually promise that? Would it been offered a franchise deal? be legally binding?",[19,20,23]],["Many customers feel the same. There’s already some public pressure on the owners to N","","They should. Do you think I should email the owners about it?",[25,26,0]],["Reach a compromise","To end a disagreement by finding a solution that each side can accept, even if neither side gets everything it wanted.","Have you signed the petition asking for better public transport?",[2,3,6]],["Public pressure","Strong influence from ordinary people or the public that encourages a person, organisation, or government to take","What is the conversation mainly about?",[3,4,7]],["Petition","A formal written request, usually signed by many people, asking an organisation or authority to do something or","Why is Nora worried about the franchise deal?",[4,5,8]],["Limited mobility","Difficulty moving around freely, especially when walking, using stairs, or travelling without assistance.","Why are the owners thinking about using cheaper ingredients?",[5,6,9]],["On second thought","An expression used when someone changes their mind after thinking about a decision again.","What do many customers want the owners to do?",[6,7,10]],["Couldn't care less","An informal expression meaning that someone is completely uninterested in something.","How does Sam’s opinion change during the conversation?",[7,8,11]]]},
-{level:"B2",ltr:true,id:"t5_competition",ar:"School Competition",en:"School_Competition_Conversation_1_Reviewed.pdf, School_Competition_Conversation_2_Reviewed.pdf, school competi",ex:[["Can I join the competition?","",""],["You are allowed to join.","",""],["You need permission to join.","",""],["You must read the instructions carefully.","",""],["Follow the instructions.","",""],["Follow the rules.","",""],["You must follow the rules.","",""],["What should I do?","",""],["You must check your tools.","",""],["Do I have to wear safety glasses?","",""],["Remember to wear them.","",""],["You are not allowed to use some tools.","",""],["You mustn't use dangerous tools.","",""],["That's against the rules.","",""],["It's not allowed.","",""],["My dream is to become an engineer.","",""],["My goal is to make a robot that works well.","",""],["I want to improve my drawing skills.","",""],["I plan to draw my robot design first.","",""],["I need to practice building small parts.","",""],["I want to learn how to make the robot move.","",""],["This year, I want to build my first working robot.","",""],["One day, I want to make machines that help people.","",""],["I want to be an engineer in the future.","",""],["I want to work as an engineer one day.","",""],["I would like to study engineering at university.","",""],["I hope to join more competitions in the future.","",""],["I'm trying to work hard every day.","",""],["I need more time to finish my robot.","",""],["I haven't decided yet.","",""]],lots:[["Can I join the competition?","","What do you ask when you see a school contest?",[0,1,4]],["You are allowed to join.","","What does your teacher say after checking your name?",[1,2,5]],["You need permission to join.","","Why do you ask your teacher first?",[2,3,6]],["You must read the instructions carefully.","","What must you do before using a new kit?",[3,4,7]],["Follow the instructions.","","What should you do when you get a new game?",[4,5,8]],["Follow the rules.","","What should students do in the science room?",[5,6,9]],["You must follow the rules.","","What is important during a school trip?",[6,7,10]],["What should I do?","","What do you ask when you do not understand the task?",[7,8,11]],["You must check your tools.","","What must you do before fixing your bike?",[8,9,12]],["Do I have to wear safety glasses?","","What do you ask before a science experiment?",[9,10,13]]]},
-{level:"B2",ltr:true,id:"t5_leadership",ar:"Leadership",en:"Conversation.pdf, Discussion.pdf, Vocabulary .pdf",ex:[["What is the function of the expression “After all, we all make mistakes” in the conversation?","",""],["in the long run","Unused expressions: brush aside, by chance anything useful.","E - Used to say that an action would not achieve"],["Congratulations on your promotion. I R","",""],["A little, but I'm also optimistic. I believe I'm capable of solving problems and helping S","",""],["That's excellent. As far as I'm concerned you've always been one of the most reliable S","",""],["That actually sounds like an advantage.","",""],["That's true. There's no point in S","",""],["Diversity usually helps a company R","",""],["So, what did you do? improve.","",""],["I spoke to him privately. The thing is, I S","",""],["So what's your first priority?","",""],["First, I need to assess everyone's S","",""],["That sounds reasonable.","",""],["That happens more often than people think.","",""],["I think so. Making accurate decisions is essential. A manager shouldn't make an S","",""],["Exactly. Many managers judge people R","",""],["Did you fire him? too quickly.","",""],["No. I decided to give him another S","",""],["That was generous of you.","",""],["Good idea. I'd prefer to work for S","",""],["I completely agree.","",""],["That's the kind of leader I hope to become. I'd recommend listening carefully S","",""],["After all, we all make mistakes. before criticizing anyone.","",""],["That's smart advice.","",""],["However, if someone continues lying, S","",""],["That seems fair.","",""],["Communication definitely plays an important role in every successful company.","",""],["We also discovered that our office isn't large enough anymore.","",""],["Exactly. When employees trust each other, they become much more efficient.","",""],["Have you already faced any S","",""]],lots:[["First, I need to assess everyone's S","","So what's your first priority?",[11,12,15]],["in the long run","Unused expressions: brush aside, by chance anything useful.","Is this position permanent?",[1,2,5]],["Congratulations on your promotion. I R","","Why are we using another office?",[2,3,6]],["A little, but I'm also optimistic. I believe I'm capable of solving problems and helping S","","Will this timetable remain all year?",[3,4,7]],["That's excellent. As far as I'm concerned you've always been one of the most reliable S","","Will you attend Friday's workshop?",[4,5,8]],["That actually sounds like an advantage.","","Do you expect to receive the promotion?",[5,6,9]],["That's true. There's no point in S","","Are you traveling next weekend?",[6,7,10]],["Diversity usually helps a company R","","Who will lead the department next year?",[7,8,11]]]},
-{level:"B2",ltr:true,id:"t5_stress",ar:"Managing Stress",en:"Conversation, Discussion , vocabulary-stress.pdf",ex:[["give someone a lot to think about","",""],["keep up with everything","",""],["adapt to constant changes","",""],["be under a lot of pressure","",""],["sleep deprivation","",""],["the effects started to kick in","",""],["be sensitive to criticism","",""],["handle something better","",""],["notice the beauty in ordinary moments","",""],["clear your mind","",""],["be a role model","",""],["have a good sense of humor","",""],["deal with difficult situations","",""],["inspire someone to become more disciplined","",""],["be absolutely elated","",""],["our efforts paid off","",""],["control how we respond to something","",""],["whatever the future brings","",""],["kick in","C. Complete the missing word","shift their attention away from"],["shift their attention away from","C. Complete the missing word","deal with"],["deal with","C. Complete the missing word","paid off"],["paid off","C. Complete the missing word","work 2. clearly 3. moments"],["response","D. Correct the mistakes - Sample answers","Sleep deprivation makes it harder for people to think clearly."],["agony","agony. 2. We left because it was a nasty place with unhygienic","He was in agony after injuring his back."],["She hid her emotional agony behind a calm","expression. 3. The prison was known for its harsh and unpleasant",""],["Did the seminar change your opinion about technology?","",""],["Yes, it gave me a lot to think about, especially the part about artificial intelligence.","",""],["What did you think of the documentary?","",""],["It gave me a lot to think about because it showed how quickly society is changing.","",""],["Why are you so quiet after reading that article?","",""]],lots:[["give someone a lot to think about","","Did the seminar change your opinion about technology?",[0,1,4]],["keep up with everything","","How do you follow all the latest developments?",[1,2,5]],["adapt to constant changes","","How can employees succeed in a changing workplace?",[2,3,6]],["be under a lot of pressure","","Why have you been so tired lately?",[3,4,7]],["sleep deprivation","","Why could you not concentrate during the meeting?",[4,5,8]],["the effects started to kick in","","When did you realize you needed more rest?",[5,6,9]],["be sensitive to criticism","","Why did he take the feedback personally?",[6,7,10]],["handle something better","","Do you regret your reaction?",[7,8,11]],["notice the beauty in ordinary moments","","How do you stay positive when life feels stressful?",[8,9,12]],["clear your mind","","What do you do when you feel overwhelmed?",[9,10,13]]]},
-{level:"B2",ltr:true,id:"t5_town",ar:"A Town Facing Change",en:" B2_Town- conversation .pdf, A_Town_Facing_Change_Part1.pdf, A_Town_Facing_Change_Part2.pdf, B2_Vocabulary.pdf",ex:[["development scheme noun phrase","A plan to build new things or improve a place.","The development scheme includes new homes and a bus station."],["investment noun","Money used to help a business or place grow and improve.","The town needs investment to create better jobs."],["elsewhere adverb","In another place or to another place.","Many young people moved elsewhere to find work."],["decent adjective","Good enough for what someone needs.","Young people need decent jobs with fair pay."],["tourism sector noun phrase","The businesses and jobs that provide services for people visiting a place.","The tourism sector provides work for many local families."],["numerous adjective","Many; a large number of people or things.","The plan could create numerous jobs in the town."],["throughout the year time expression","During all parts of the year, in every season.","The resort welcomes visitors throughout the year."],["enthusiastic adjective","Very interested in something and happy to take part.","Omar is enthusiastic about improving public transport."],["to a certain extent expression","Partly; true or possible in some ways, but not completely.","I support the project to a certain extent."],["generate enthusiasm verb phrase","To make people feel very interested and excited about something.","The new sports centre could generate enthusiasm among"],["as far as I can tell expression","From what I know or have noticed.","As far as I can tell, the plan has not changed."],["council noun","A group of people who make decisions and organise local services for a town or area.","The council is responsible for local roads."],["it turns out that expression","Used when you find out that something is true, often to your surprise.","It turns out that the old hall is still safe to use."],["restore verb","To repair something old and make it look or work as it did before.","The council plans to restore the old concert hall."],["pipe organ noun phrase","A large musical instrument with keys that sends air through pipes to make sounds.","The concert hall has a beautiful pipe organ."],["a strong presence noun phrase","A way of looking or being that makes people notice someone or something.","The old hall has a strong presence in the town square."],["spiritual atmosphere noun phrase","A special feeling in a place connected with religion or important questions about life.","The quiet hall has a spiritual atmosphere."],["apparently adverb","Used when something seems true or when other people have told you it is true.","Apparently, the council has approved the repairs."],["As far as I can tell","Unused: rule out; on second thought",""],["put pressure on","Unused: on second thought","reach a compromise"],["reach a compromise","Unused: on second thought","speak out"],["speak out","Unused: on second thought","little by little"],["little by little","Unused: on second thought","The residents put pressure on the council to protect the historic market."],["It turns out that","Unused: rule out; on second thought","impose restrictions"],["impose restrictions","Unused: rule out; on second thought","As far as I can tell"],["with regard to","Unused: rule out; on second thought","The council should take the residents’ concerns into account before approving the scheme."],["No wonder","Unused: rule out; turn down","As a matter of fact"],["As a matter of fact","Unused: rule out; turn down","worth mentioning"],["worth mentioning","Unused: rule out; turn down","The council should take the residents’ concerns into account before approving the scheme."],["Have you heard about the new development scheme near the harbour?","",""]],lots:[["Have you heard about the new development scheme near the harbour?","","Have you heard about the new development scheme near the harbour?",[29,0,3]],["investment noun","Money used to help a business or place grow and improve.","What is the central issue discussed by Maya and Omar?",[1,2,5]],["elsewhere adverb","In another place or to another place.","Why are some pensioners worried about the development scheme?",[2,3,6]],["decent adjective","Good enough for what someone needs.","What safety issue is connected to the local school?",[3,4,7]],["tourism sector noun phrase","The businesses and jobs that provide services for people visiting a place.","How would Omar’s overall attitude towards the scheme best be described?",[4,5,8]],["numerous adjective","Many; a large number of people or things.","Why does Maya encourage Omar to attend the next public meeting?",[5,6,9]],["throughout the year time expression","During all parts of the year, in every season.","What can be inferred about the developers’ response to public pressure?",[6,7,10]],["enthusiastic adjective","Very interested in something and happy to take part.","When Omar says, “I couldn’t care less which political group takes credit,” what does he mean?",[7,8,11]]]}
-];
-const LEVELS=[{"id":"A1.1","n":0},{"id":"A1.2","n":6},{"id":"A2.1","n":6},{"id":"A2.2","n":5},{"id":"B1","n":10},{"id":"B2","n":5}];
-const levelFiles=lv=>FILES.filter(f=>f.level===lv);
-const fTitle=f=>isEN(f.ar)?f.ar:f.en;
-const fSub=f=>isEN(f.ar)?f.en:f.ar;
-const isEN=s=>!/[؀-ۿ]/.test(String(s||""));
-/* ---------- settings + state ---------- */
-const DEFAULTS={
-  mode:"class", level:"B1", fileId:"money", timer:60, lotCount:7, target:6, muted:false,
-  names:{a:"Team 1", b:"Team 2", s:"Student"},
-  chips:[
-    {ar:"Correct answer", pts:2, on:true},
-    {ar:"Used a target expression", pts:3, on:true},
-    {ar:"More than one word", pts:2, on:true},
-    {ar:"Good delivery", pts:1, on:true}
-  ]
-};
-const KEY="drlanguages.auction.v1";
-let ST={settings:JSON.parse(JSON.stringify(DEFAULTS)), screen:"start", game:null, sheet:null};
-let ROUND=0, animKey="", FX=null;
-
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
-function load(){
-  try{
-    const raw=localStorage.getItem(KEY); if(!raw) return;
-    const o=JSON.parse(raw);
-    if(o && o.settings){
-      ST.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), o.settings);
-      ST.settings.chips=(o.settings.chips&&o.settings.chips.length===4)?o.settings.chips:JSON.parse(JSON.stringify(DEFAULTS.chips));
-      ST.settings.names=Object.assign({},DEFAULTS.names,o.settings.names||{});
-      ST.game=o.game||null; ST.screen=o.screen==="game"&&o.game?"game":"start";
-      if(o.screen==="end"&&o.game){ST.screen="end";}
-      if(ST.game){ST.game.live=false;}
-    }
-  }catch(e){}
-}
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fileById=id=>FILES.find(f=>f.id===id)||FILES[0];
-const totalPts=()=>ST.settings.chips.reduce((n,c)=>n+(c.on?c.pts:0),0);
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-
-/* ---------- sound: Web Audio only, no files ---------- */
-let AC=null;
-function ac(){
-  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
-  if(AC&&AC.state==="suspended"){ try{ AC.resume(); }catch(e){} }
-  return AC;
-}
-function tone(f,dur,type,vol,delay){
-  const c=ac(); if(!c||ST.settings.muted) return;
-  try{
-    const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+(delay||0);
-    o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol||.14,t+.015);
-    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
-  }catch(e){}
-}
-function sfx(kind){
-  if(ST.settings.muted) return;
-  if(kind==="point"){ tone(880,.12,"triangle",.13,0); tone(1320,.14,"triangle",.09,.06); }
-  else if(kind==="unpoint"){ tone(380,.1,"sine",.09,0); }
-  else if(kind==="lot"){ tone(523,.15,"sine",.12,0); tone(659,.15,"sine",.11,.11); tone(784,.24,"sine",.11,.22); }
-  else if(kind==="win"){ [523,659,784,1047].forEach((f,i)=>tone(f,.32,"triangle",.13,i*.09)); }
-  else if(kind==="lose"){ tone(300,.28,"sine",.11,0); tone(200,.4,"sine",.09,.16); }
-  else if(kind==="tick"){ tone(1250,.035,"square",.05,0); }
-  else if(kind==="timeout"){ tone(180,.22,"square",.1,0); tone(140,.3,"square",.09,.22); }
-  else if(kind==="reveal"){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.34,"sine",.12,i*.1)); }
-}
-
-/* ---------- confetti (canvas, no library) ---------- */
-function confetti(n){
-  let cv=document.getElementById("fx");
-  if(!cv){ cv=document.createElement("canvas"); cv.id="fx"; document.body.appendChild(cv); }
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=window.innerWidth*dpr; cv.height=window.innerHeight*dpr;
-  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
-  const cols=["#d8a94b","#f2ce85","#43c08a","#f5ecdc","#e2685c"];
-  const P=[]; const N=n||130;
-  for(let i=0;i<N;i++){
-    P.push({x:window.innerWidth*(.12+Math.random()*.76), y:window.innerHeight*.3+Math.random()*50,
-      vx:(Math.random()-.5)*7, vy:-4-Math.random()*7, g:.15+Math.random()*.1,
-      w:4+Math.random()*5, h:6+Math.random()*7, a:Math.random()*Math.PI, va:(Math.random()-.5)*.25,
-      c:cols[(Math.random()*cols.length)|0], life:0});
-  }
-  let t0=performance.now();
-  function frame(t){
-    const dt=Math.min(2.2,(t-t0)/16.7); t0=t;
-    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    let alive=0;
-    for(const p of P){
-      p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.va*dt; p.life+=dt;
-      if(p.y<window.innerHeight+40){
-        alive++;
-        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a);
-        ctx.globalAlpha=Math.max(0,1-p.life/120); ctx.fillStyle=p.c;
-        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
-      }
-    }
-    if(alive>0) requestAnimationFrame(frame); else cv.remove();
-  }
-  requestAnimationFrame(frame);
-}
-
-/* ---------- points fly to the score ---------- */
-function floatPoints(txt,r){
-  const to=document.getElementById("tscore");
-  if(!r||!to) return;
-  const r2=to.getBoundingClientRect();
-  const x=r.left+r.width/2, y=r.top+r.height/2;
-  const d=document.createElement("div");
-  d.className="floater"; d.textContent=txt;
-  d.style.left=x+"px"; d.style.top=y+"px";
-  document.body.appendChild(d);
-  requestAnimationFrame(()=>{
-    d.style.transform="translate(-50%,-50%) translate("+((r2.left+r2.width/2)-x)+"px,"+((r2.top+r2.height/2)-y)+"px) scale(.5)";
-    d.style.opacity=".12";
-  });
-  setTimeout(()=>d.remove(),820);
-  if(to) { to.classList.remove("bump"); void to.offsetWidth; to.classList.add("bump"); }
-}
-function countUp(){
-  document.querySelectorAll(".cnt").forEach(el=>{
-    const to=+(el.getAttribute("data-to")||0), t0=performance.now(), dur=950;
-    el.textContent="0";
-    function step(t){
-      const k=Math.min(1,(t-t0)/dur);
-      el.textContent=Math.round(to*(1-Math.pow(1-k,3)));
-      if(k<1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  });
-}
-
-/* ---------- round control ---------- */
-function startGame(){
-  const f=fileById(ST.settings.fileId);
-  const order=shuffle(f.lots.map((_,i)=>i)).slice(0,Math.min(ST.settings.lotCount,f.lots.length));
-  ST.game={mode:ST.settings.mode, fileId:f.id, order, idx:0, step:1, scores:{a:0,b:0},
-    lots:{a:0,b:0}, lost:0, lotPts:0, marked:[false,false,false,false], results:[],
-    round:++ROUND, timeLeft:ST.settings.timer, live:ST.settings.timer>0};
-  ST.screen="game"; ST.sheet=null; save();
-  FX=()=>sfx("lot");
-  render();
-}
-function nextLot(){
-  const g=ST.game;
-  if(g.idx>=g.order.length-1){ ST.screen="end"; ST.sheet=null; save(); render(); return; }
-  g.idx++; g.step=1; g.lotPts=0; g.marked=[false,false,false,false];
-  g.timeLeft=ST.settings.timer; g.live=ST.settings.timer>0;
-  ST.sheet=null; save();
-  FX=()=>sfx("lot");
-  render();
-}
-function closeLot(){
-  const g=ST.game, s=ST.settings;
-  if(g.results.length>g.idx) return; /* already scored this lot */
-  const answering=(g.idx%2===0)?"b":"a", asking=(answering==="a")?"b":"a";
-  if(g.mode==="class"){
-    const won = g.lotPts>0 ? answering : asking;
-    g.scores[won]+=g.lotPts; g.lots[won]++;
-    g.results.push({lot:g.order[g.idx], who:won, pts:g.lotPts});
-    ST.sheet={kind:"lot", who:won, pts:g.lotPts, passed:g.lotPts===0};
-  }else{
-    const ok = g.lotPts>=s.target;
-    g.scores.s=(g.scores.s||0)+g.lotPts;
-    if(!ok){ g.lost++; }
-    g.results.push({lot:g.order[g.idx], who:ok?"s":"lost", pts:g.lotPts});
-    ST.sheet={kind:"lot", who:ok?"s":"lost", pts:g.lotPts, target:s.target};
-  }
-  g.live=false; save();
-  FX=()=>{
-    if(ST.sheet&&ST.sheet.who==="lost"){ sfx("lose"); }
-    else { sfx("win"); confetti(110); }
-  };
-  render();
-}
-
-/* ---------- screens ---------- */
-function renderStart(){
-  const s=ST.settings;
-  return `<div class="top"><button class="icon-btn" data-act="settings">Settings</button></div>
-  <div class="pad">
-    <h1>The Auction</h1>
-    <p class="sub">A speaking game on the lecture files. A lot comes up, and the team that answers in English with a target expression from the file, and gives a reason, takes it.</p>
-    <div class="label">Mode</div>
-    <div class="grid2">
-      <button class="opt ${s.mode==="class"?"on":""}" data-act="mode:class">Class, two teams<small>One team asks, one answers</small></button>
-      <button class="opt ${s.mode==="private"?"on":""}" data-act="mode:private">One student<small>Teacher and student take turns</small></button>
-    </div>
-    <div class="label">Level</div>
-    <div class="grid3">
-      ${LEVELS.map(l=>`<button class="opt lvl ${s.level===l.id?"on":""}" data-act="level:${l.id}">${l.id}<small>${l.n} ${l.n===1?"file":"files"}</small></button>`).join("")}
-    </div>
-    <div class="label">Conversation file</div>
-    <div class="files">
-      ${levelFiles(s.level).map(f=>`<button class="file ${s.fileId===f.id?"on":""}" data-act="file:${f.id}">
-        <span class="fname"><span>${esc(fTitle(f))}</span><span class="fen">${esc(fSub(f).length>44?fSub(f).slice(0,42)+"…":fSub(f))}</span></span><span class="tick">✓</span></button>`).join("")||`<div class="sub" style="margin:0">مفيش ملفات في المستوى ده.</div>`}
-    </div>
-    <button class="cta" data-act="start">Start the round</button>
-    <button class="cta ghost" data-act="exprs">See the file's expressions</button>
-    <div class="foot">${s.lotCount} lots · ${s.timer?s.timer+"s per lot":"no timer"} · ${s.chips.filter(c=>c.on).length} scoring items</div>
-  </div>`;
-}
-
-function renderGame(){
-  const g=ST.game, s=ST.settings, f=fileById(g.fileId);
-  const key=g.round+"-"+g.idx;
-  const anim = key!==animKey; if(anim) animKey=key;
-  const lot=f.lots[g.order[g.idx]];
-  const targets=lot[3].map(i=>f.ex[i]);
-  const answering=(g.idx%2===0)?"b":"a";
-  const askName=s.names[answering==="b"?"a":"b"], ansName=s.names[answering];
-  const scoreBlock = g.mode==="class" ? `
-    <div class="scores">
-      <div class="team ${answering==="a"?"answering":""}">
-        <div class="tn">${esc(s.names.a)}</div><div class="tp"${answering==="a"?' id="tscore"':''}>${g.scores.a}</div><div class="tl">${g.lots.a} lots</div>
-      </div>
-      <div class="vs">vs</div>
-      <div class="team ${answering==="b"?"answering":""}">
-        <div class="tn">${esc(s.names.b)}</div><div class="tp"${answering==="b"?' id="tscore"':''}>${g.scores.b}</div><div class="tl">${g.lots.b} lots</div>
-      </div>
-    </div>` : `
-    <div class="scores" style="grid-template-columns:1fr">
-      <div class="team ${g.step===1?"answering":""}">
-        <div class="tn">${esc(s.names.s)}</div>
-        <div class="tp" id="tscore">${g.lotPts} <span style="font-size:15px;color:var(--muted);font-weight:400">of ${s.target}</span></div>
-        <div class="tl">${g.results.filter(r=>r.who==="s").length} lots won · ${g.lost} lost</div>
-      </div>
-    </div>`;
-  const turn = g.mode==="class"
-    ? `<span class="tag">${esc(askName)} asks</span><span class="tag">${esc(ansName)} answers</span>`
-    : (g.step===1 ? `<span class="tag">Student answers</span><span class="tag">Teacher asks</span>`
-                  : `<span class="tag">Student asks</span><span class="tag">Teacher answers</span>`);
-  const qLabel = g.mode==="class" ? "Question" : (g.step===1 ? "The teacher asks" : "The student asks about the lot");
-  const scored = g.results.length>g.idx;
-  const rubricOff = scored || (g.mode==="private" && g.step===2);
-  return `
-  <div class="gwrap">
-  <div class="hud">
-    <span class="pill">Lot <b>${g.idx+1}</b> of <b>${g.order.length}</b></span>
-    <div class="timer" id="timerWrap"><span class="num" id="tnum">${s.timer?s.timer:"—"}</span><span style="font-size:12px;color:var(--muted)">${s.timer?"s":"no timer"}</span>
-      <button class="icon-btn" style="padding:6px 9px;font-size:13px" data-act="retime">↻</button></div>
-    <button class="icon-btn" style="padding:6px 10px;font-size:13px" data-act="settings">⚙</button>
+<div id="app">
+  <div class="bar">
+    <div class="brand">DR. LANGUAGES<span>Speaking games</span></div>
   </div>
-  ${s.timer?`<div class="tbar" id="tbar"><i style="width:${Math.round(g.timeLeft/s.timer*100)}%"></i></div>`:""}
-  <div class="gmain">
-  ${scoreBlock}
-  <div class="lot${anim?" anim":""}">
-    <div class="lot-head">
-      <div class="lot-k">Lot ${g.idx+1}</div>
-      <div class="lot-ar ${isEN(lot[0])?"en":"rtl"}">${lot[0]}</div>
-      ${lot[1]?`<div class="lot-en en">${lot[1]}</div>`:""}
+  <main class="scroll">
+    <h1>Pick a game</h1>
+    <p class="sub">Four speaking games for the same class routine. One expression appears on the screen, the class says it, and you press one key. Every game has A1 to B2, the same keys and the same expressions editor.</p>
+    <div class="grid">
+
+      <a class="card road" href="photographer.html">
+        <span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 13.2l1.9-4.6h13.8l1.9 4.6v3.9H3.2z"/><circle cx="7.4" cy="17.4" r="1.7"/><circle cx="16.6" cy="17.4" r="1.7"/><path d="M8.6 8.6h6.8"/></svg></span>
+        <span class="body">
+          <span class="name">The Road to the Hall</span>
+          <span class="line">A right answer clears the road and the couple walks on towards the hall. A wrong answer throws them back down the road.</span>
+          <span class="foot"><span class="lv">A1 – B2</span><span class="go">Open →</span></span>
+        </span>
+      </a>
+
+      <a class="card fight" href="fight.html">
+        <span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 8.6c0-1.9 1.5-3.4 3.4-3.4h2c2.5 0 4.5 2 4.5 4.5v3.4c0 2.5-2 4.5-4.5 4.5h-2c-1.9 0-3.4-1.5-3.4-3.4z"/><path d="M8.2 10.8c-1.7 0-3 1.4-3 3s1.3 3 3 3"/><path d="M9 17.6v2.2h6v-2.2"/><path d="M11.2 8.6v3.2"/></svg></span>
+        <span class="body">
+          <span class="name">The Fight</span>
+          <span class="line">A right answer lands a punch and keeps the turn. A wrong answer costs health and passes the turn. Health to zero is a knockout.</span>
+          <span class="foot"><span class="lv">A1 – B2</span><span class="go">Open →</span></span>
+        </span>
+      </a>
+
+      <a class="card penalty" href="penalty.html">
+        <span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.9l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3.6v4.3M4.2 9.6l3.4 2.5M19.8 9.6l-3.4 2.5M8.1 20.1l1.8-3.7M15.9 20.1l-1.8-3.7"/></svg></span>
+        <span class="body">
+          <span class="name">The Penalty</span>
+          <span class="line">A right answer buries the penalty, a wrong answer is saved. The teams take penalties in turn and the most goals wins.</span>
+          <span class="foot"><span class="lv">A1 – B2</span><span class="go">Open →</span></span>
+        </span>
+      </a>
+
+      <a class="card tower" href="tower.html">
+        <span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.4" y="4.2" width="9.2" height="15.8" rx="1.3"/><path d="M12 4.2V1.9"/><path d="M12.2 2.1h3.2v1.7h-3.2z" fill="currentColor" stroke="none"/><g fill="currentColor" stroke="none"><rect x="9.4" y="7.2" width="1.9" height="1.9" rx=".4"/><rect x="12.8" y="7.2" width="1.9" height="1.9" rx=".4"/><rect x="9.4" y="10.6" width="1.9" height="1.9" rx=".4"/><rect x="12.8" y="10.6" width="1.9" height="1.9" rx=".4"/><rect x="9.4" y="14" width="1.9" height="1.9" rx=".4"/><rect x="12.8" y="14" width="1.9" height="1.9" rx=".4"/></g></svg></span>
+        <span class="body">
+          <span class="name">The Tower</span>
+          <span class="line">A right answer jumps your climber up a floor, a wrong answer slips one down. The first climber to the top floor wins.</span>
+          <span class="foot"><span class="lv">A1 – B2</span><span class="go">Open →</span></span>
+        </span>
+      </a>
+
     </div>
-    <div class="qbox">
-      <div class="qlabel">${qLabel}</div>
-      <div class="q en">${lot[2]}${g.mode==="class"?`<span class="hint">Answer in English, use a target expression from the file, and give a reason.</span>`:`<span class="hint">${g.step===1?"Answer in English, use a target expression from the file, and give a reason.":"The student asks a question about the lot, using a target expression."}</span>`}</div>
-    </div>
-  </div>
-  <div class="turnline">${turn}<button class="more" data-act="exprs">All expressions</button></div>
-  <div class="exprs">
-    ${targets.map(t=>`<span class="expr"><span class="en">${t[0]}</span>${t[1]?`<i class="${isEN(t[1])?"en":"rtl"}">${t[1]}</i>`:""}</span>`).join("")}
-  </div>
-  </div>
-  <div class="rubric">
-    <div class="rl"><span>Scoring ${rubricOff?'<span style="color:var(--red)">(locked on the asking turn)</span>':''}</span>
-      <span>${g.mode==="private"
-        ? `Lot <b style="color:var(--gold2);font-size:16px">${g.lotPts}</b> of <b style="color:var(--muted);font-size:16px">${s.target}</b> ${g.lotPts>=s.target?'<span style="color:var(--green)">✓</span>':''}`
-        : `Lot points <b style="color:var(--gold2);font-size:16px">${g.lotPts}</b>`}</span></div>
-    <div class="chips">
-      ${s.chips.map((c,i)=>c.on?`<button class="chip ${g.marked[i]?"on":""}" data-act="chip:${i}" ${rubricOff?"disabled":""}>
-        <span>${c.ar}</span><span class="cp">+${c.pts}</span></button>`:"").join("")}
-    </div>
-    <button class="cta" data-act="${scored?"nextlot":(g.mode==="private"&&g.step===1?"step2":"closelot")}">
-      ${scored?(g.idx>=g.order.length-1?"See the result":"Next lot"):(g.mode==="private"&&g.step===1?"Next: the student asks":"Finish the lot")}</button>
-  </div>
-  </div>`;
-}
-
-function renderEnd(){
-  const g=ST.game, s=ST.settings, f=fileById(g.fileId);
-  let body="";
-  if(g.mode==="class"){
-    const a=g.scores.a, b=g.scores.b;
-    let win = a===b ? (g.lots.a===g.lots.b?"tie":(g.lots.a>g.lots.b?"a":"b")) : (a>b?"a":"b");
-    const who = win==="tie" ? "Tie" : esc(s.names[win]);
-    body=`<div class="big"><div class="k">Final result</div><div class="who pop">${who}</div>
-      <div class="pts">${esc(s.names.a)} <b class="cnt" data-to="${a}">${a}</b> · ${esc(s.names.b)} <b class="cnt" data-to="${b}">${b}</b></div>
-      <div class="sub2">${g.lots.a} lots for ${esc(s.names.a)} · ${g.lots.b} lots for ${esc(s.names.b)}</div></div>`;
-  }else{
-    const won=g.results.filter(r=>r.who==="s").length;
-    body=`<div class="big"><div class="k">Result</div>
-      <div class="who pop">${won} of ${g.order.length}</div>
-      <div class="pts">${esc(s.names.s)} won ${won} lots · ${g.lost} lost</div>
-      <div class="sub2">Total points <span class="cnt" data-to="${g.scores.s||0}">${g.scores.s||0}</span></div></div>`;
-  }
-  const rows=g.results.map((r,i)=>{
-    const lot=f.lots[r.lot];
-    const w = r.who==="lost" ? `<span class="w lost">lost</span>` :
-      `<span class="w">${r.who==="s"?esc(s.names.s):esc(s.names[r.who])} · ${r.pts}</span>`;
-    return `<div class="lrow" style="animation-delay:${i*70}ms"><span>${i+1}. ${lot[0]} <span class="en" style="color:var(--muted);font-size:12.5px">${lot[1]}</span></span>${w}</div>`;
-  }).join("");
-  return `${body}<div class="lotlist">${rows}</div>
-  <div class="pad">
-    <button class="cta" data-act="start">New round</button>
-    <button class="cta ghost" data-act="home">Home</button>
-  </div>`;
-}
-
-/* ---------- sheets ---------- */
-function renderSheet(){
-  const s=ST.settings, k=ST.sheet.kind;
-  if(k==="settings"){
-    return `<div class="sheet" data-act="backdrop"><div class="panel">
-      <h2>Settings</h2>
-      <p class="p-sub">Everything saves on the phone by itself.</p>
-      <div class="label" style="margin-top:0">Mode</div>
-      <div class="grid2">
-        <button class="opt ${s.mode==="class"?"on":""}" data-act="mode:class" style="min-height:56px;font-size:15px">Class, two teams</button>
-        <button class="opt ${s.mode==="private"?"on":""}" data-act="mode:private" style="min-height:56px;font-size:15px">One student</button>
-      </div>
-      <div class="label">Level</div>
-      <div class="seg">${LEVELS.map(l=>`<button class="${s.level===l.id?"on":""}" data-act="level:${l.id}">${l.id}</button>`).join("")}</div>
-      <div class="label">Conversation file</div>
-      <div class="seg">${levelFiles(s.level).map(f=>`<button class="${s.fileId===f.id?"on":""}" data-act="file:${f.id}">${fTitle(f).length>16?fTitle(f).slice(0,15)+"…":fTitle(f)}</button>`).join("")}</div>
-      <div class="row"><div><div class="rt">Lot timer</div><div class="rs">Countdown on each lot</div></div></div>
-      <div class="seg">${[0,30,45,60,90,120].map(n=>`<button class="${s.timer===n?"on":""}" data-act="set-time:${n}">${n?n:"off"}</button>`).join("")}</div>
-      <div class="row" style="margin-top:12px"><div><div class="rt">Lots per round</div><div class="rs">${s.lotCount} lots</div></div></div>
-      <div class="seg">${[4,5,6,7,8,9,10].map(n=>`<button class="${s.lotCount===n?"on":""}" data-act="set-lots:${n}">${n}</button>`).join("")}</div>
-      <div class="row" style="margin-top:12px"><div><div class="rt">Points needed to win a lot</div><div class="rs">single-student mode only</div></div></div>
-      <div class="seg">${[3,4,5,6,7,8].map(n=>`<button class="${s.target===n?"on":""}" data-act="set-target:${n}">${n}</button>`).join("")}</div>
-      <div class="label">Scoring items</div>
-      ${s.chips.map((c,i)=>`<div class="row">
-        <div><div class="rt">${c.ar}</div><div class="rs">${c.pts} pts</div></div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="icon-btn" style="padding:6px 11px" data-act="cpts:${i}:-1">−</button>
-          <span style="min-width:16px;text-align:center;font-size:16px">${c.pts}</span>
-          <button class="icon-btn" style="padding:6px 11px" data-act="cpts:${i}:1">+</button>
-          <div class="sw ${c.on?"on":""}" data-act="ctog:${i}"><i></i></div>
-        </div></div>`).join("")}
-      <div class="row"><div><div class="rt">Sound</div><div class="rs">Tones for points, lots and the timer</div></div>
-        <div class="sw ${s.muted?"":"on"}" data-act="mute"><i></i></div></div>
-      <div class="label">Names</div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        ${s.mode==="class"
-          ? `<input class="nm" data-name="a" value="${esc(s.names.a)}" placeholder="First team name">
-             <input class="nm" data-name="b" value="${esc(s.names.b)}" placeholder="Second team name">`
-          : `<input class="nm" data-name="s" value="${esc(s.names.s)}" placeholder="Student name">`}
-      </div>
-      <div style="display:flex;gap:8px;margin-top:18px">
-        <button class="cta ghost" style="margin:0" data-act="reset">Reset the score</button>
-        ${ST.screen==="game"?`<button class="cta ghost" style="margin:0" data-act="endgame">End the round</button>`:""}
-      </div>
-      <button class="cta" data-act="closesheet" style="margin-top:14px">Done</button>
-    </div></div>`;
-  }
-  if(k==="exprs"){
-    const f=fileById(s.fileId);
-    return `<div class="sheet" data-act="backdrop"><div class="panel">
-      <h2>The file's expressions</h2>
-      <p class="p-sub">${esc(fTitle(f))} · <span>${esc(fSub(f).length>52?fSub(f).slice(0,50)+"…":fSub(f))}</span> · ${f.ex.length} expressions</p>
-      <div class="exp-list">${f.ex.map((t,i)=>`<div class="exp-item">
-        <div class="ee en">${i+1}. ${t[0]}</div>${t[1]?`<div class="ea ${isEN(t[1])?"en":"rtl"}">${t[1]}</div>`:""}
-        ${t[2]?`<div class="ex en">${t[2]}</div>`:""}</div>`).join("")}</div>
-      <button class="cta" data-act="closesheet" style="margin-top:16px">Done</button>
-    </div></div>`;
-  }
-  if(k==="lot"){
-    const sh=ST.sheet, g=ST.game, s2=ST.settings;
-    let who, sub;    if(sh.who==="lost"){ who="Lot lost"; sub=`${esc(s2.names.s)} scored ${sh.pts} of ${sh.target}. Next lot coming.`; }
-    else if(sh.who==="s"){ who=`${esc(s2.names.s)} takes the lot`; sub=`${sh.pts} of ${sh.target} points.`; }
-    else { who=`The lot goes to ${esc(s2.names[sh.who])}`; sub=sh.passed?`No points, so the lot passes to the asking team.`:`Top points in the lot: ${sh.pts}.`; }
-    const last=g.idx>=g.order.length-1;
-    return `<div class="sheet"><div class="panel">
-      <div class="big" style="padding:14px 4px 18px">
-        <div class="k">Lot ${g.idx+1}</div>
-        <div class="who pop">${who}</div>
-        <div class="sub2">${sub}</div>
-      </div>
-      <button class="cta" data-act="nextlot">${last?"See the result":"Next lot"}</button>
-      <button class="cta ghost" data-act="closesheet">Back to scoring</button>
-    </div></div>`;
-  }
-  return "";
-}
-
-/* ---------- render ---------- */
-function render(){
-  let h = ST.screen==="start" ? renderStart() : ST.screen==="game" ? renderGame() : renderEnd();
-  if(ST.sheet) h += renderSheet();
-  const app=$("#app");
-  app.className = ST.screen==="game" ? "game" : "";
-  app.innerHTML=h;
-  if(ST.screen!=="game") app.scrollTop=0;
-  syncTimer();
-  if(ST.screen==="end"&&ST.game){
-    const k="end"+ST.game.round;
-    if(animKey!==k){ animKey=k; setTimeout(()=>{ sfx("reveal"); confetti(90); countUp(); },80); }
-  }
-  if(FX){ const f=FX; FX=null; try{ f(); }catch(e){} }
-}
-function syncTimer(){
-  const g=ST.game, s=ST.settings;
-  if(!g||!s.timer) return;
-  const num=document.getElementById("tnum"), bar=document.querySelector("#tbar i"), wrap=document.getElementById("timerWrap");
-  if(num) num.textContent=g.timeLeft;
-  if(bar) bar.style.width=Math.round(g.timeLeft/s.timer*100)+"%";
-  if(g.timeLeft<=10){
-    if(wrap) wrap.classList.add("low");
-    const tb=document.getElementById("tbar"); if(tb) tb.classList.add("low");
-  }
-}
-function toggleChip(i){
-  const g=ST.game; if(!g) return;
-  if(g.mode==="private"&&g.step===2) return;
-  const el=document.querySelector('[data-act="chip:'+i+'"]');
-  const r=el?el.getBoundingClientRect():null;
-  const before=g.lotPts;
-  g.marked[i]=!g.marked[i];
-  g.lotPts=ST.settings.chips.reduce((n,c,k)=>n+(c.on&&g.marked[k]?c.pts:0),0);
-  const d=g.lotPts-before;
-  save();
-  FX=()=>{
-    if(d>0){ sfx("point"); floatPoints("+"+d,r); }
-    else if(d<0){ sfx("unpoint"); }
-  };
-  render();
-}
-
-/* ---------- events ---------- */
-document.addEventListener("click", e=>{
-  const el=e.target.closest("[data-act]");
-  if(!el) return;
-  const a=el.getAttribute("data-act");
-  const s=ST.settings, g=ST.game;
-  if(a==="backdrop"){ if(e.target===el){ ST.sheet=null; render(); } return; }
-  if(a==="mute"){ s.muted=!s.muted; save(); render(); if(!s.muted) sfx("point"); return; }
-  if(a.indexOf("mode:")===0){ s.mode=a.split(":")[1]; save(); render(); return; }
-  if(a.indexOf("level:")===0){ s.level=a.split(":")[1]; const lf=levelFiles(s.level); if(lf.length) s.fileId=lf[0].id; save(); render(); return; }
-  if(a.indexOf("file:")===0){ s.fileId=a.split(":")[1]; save(); render(); return; }
-  if(a.indexOf("chip:")===0){ toggleChip(+a.split(":")[1]); return; }
-  if(a.indexOf("cpts:")===0){ const p=a.split(":"); const i=+p[1], d=+p[2];
-    s.chips[i].pts=Math.min(6,Math.max(1,s.chips[i].pts+d)); save(); render(); return; }
-  if(a.indexOf("ctog:")===0){ const i=+a.split(":")[1]; s.chips[i].on=!s.chips[i].on; save(); render(); return; }
-  if(a.indexOf("set-time:")===0){ s.timer=+a.split(":")[1]; save(); render(); return; }
-  if(a.indexOf("set-lots:")===0){ s.lotCount=+a.split(":")[1]; save(); render(); return; }
-  if(a.indexOf("set-target:")===0){ s.target=+a.split(":")[1]; save(); render(); return; }
-  switch(a){
-    case "start": startGame(); break;
-    case "home": ST.screen="start"; ST.game=null; ST.sheet=null; save(); render(); break;
-    case "settings": ST.sheet={kind:"settings"}; render(); break;
-    case "exprs": ST.sheet={kind:"exprs"}; render(); break;
-    case "closesheet": ST.sheet=null; render(); break;
-    case "step2": if(g){ g.step=2; save(); render(); } break;
-    case "closelot": closeLot(); break;
-    case "nextlot": nextLot(); break;
-    case "retime": if(g){ g.timeLeft=s.timer; g.live=s.timer>0; save(); render(); } break;
-    case "endgame":
-      if(g){ ST.screen="end"; ST.sheet=null; g.live=false; save(); render(); }
-      break;
-    case "reset":
-      if(confirm("Reset the score and start this round again?")){
-        if(g){ g.scores={a:0,b:0}; g.lots={a:0,b:0}; g.lost=0; g.lotPts=0; g.results=[];
-          g.idx=0; g.step=1; g.marked=[false,false,false,false];
-          g.timeLeft=s.timer; g.live=s.timer>0; ST.screen="game"; }
-        ST.sheet=null; save(); render();
-      }
-      break;
-  }
-});
-document.addEventListener("input", e=>{
-  const el=e.target.closest("[data-name]");
-  if(!el) return;
-  ST.settings.names[el.getAttribute("data-name")]=el.value||DEFAULTS.names[el.getAttribute("data-name")];
-  save();
-});
-
-/* ---------- timer ---------- */
-setInterval(()=>{
-  const g=ST.game;
-  if(!g||ST.screen!=="game"||!g.live||!ST.settings.timer) return;
-  g.timeLeft=Math.max(0,g.timeLeft-1);
-  syncTimer();
-  if(g.timeLeft<=10&&g.timeLeft>0) sfx("tick");
-  if(g.timeLeft===0){ g.live=false; sfx("timeout"); save(); }
-},1000);
-
-/* ---------- boot ---------- */
-load();
-if(!ST.settings.level||!LEVELS.some(l=>l.id===ST.settings.level)) ST.settings.level="B1";
-if(!FILES.some(f=>f.id===ST.settings.fileId)||fileById(ST.settings.fileId).level!==ST.settings.level) ST.settings.fileId=levelFiles(ST.settings.level)[0].id;
-if(/[?&]demo=game/.test(location.search)){
-  ST.settings.mode=(/[?&]mode=private/.test(location.search)?"private":"class");
-  ST.settings.fileId="money"; ST.screen="start"; ST.sheet=null;
-  startGame();
-  ST.game.lotPts=5; ST.game.marked=[true,true,false,false]; ST.game.timeLeft=38;
-  save(); render();
-}else if(/[?&]demo=end/.test(location.search)){
-  ST.screen="start"; startGame();
-  ST.game.results=[{lot:0,who:"b",pts:6},{lot:1,who:"a",pts:5},{lot:2,who:"b",pts:7},{lot:3,who:"b",pts:3},{lot:4,who:"a",pts:6},{lot:5,who:"b",pts:4},{lot:6,who:"a",pts:2}];
-  ST.game.scores={a:13,b:20}; ST.game.lots={a:3,b:4}; ST.screen="end"; save(); render();
-}else if(/[?&]demo=settings/.test(location.search)){
-  ST.sheet={kind:"settings"}; render();
-}else render();
-</script>
+    <p class="hint"><b>Enter</b> right · <b>X</b> wrong · <b>M</b> sound — in every game.</p>
+  </main>
+</div>
 </body>
 </html>
