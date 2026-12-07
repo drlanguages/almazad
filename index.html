@@ -38,6 +38,8 @@ h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px;color:#0f4c81;font-weight:900;l
 .card.fight{border-left-color:var(--red)}
 .card.penalty{border-left-color:var(--green)}
 .card.tower{border-left-color:var(--purple)}
+.card.speedway .icon svg{color:#f5a623}
+.card.speedway{border-left-color:var(--gold)}
 .icon{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
  font-size:31px;line-height:1;background:linear-gradient(180deg,#fff6e0,#ffe9bd);border:2px solid #ffe0a3}
 .body{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto}
@@ -69,7 +71,7 @@ h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px;color:#0f4c81;font-weight:900;l
   </div>
   <main class="scroll">
     <h1>Pick a game</h1>
-    <p class="sub">Four speaking games for the same class routine. One expression appears on the screen, the class says it, and you press one key. Every game has A1 to B2, the same keys and the same expressions editor.</p>
+    <p class="sub">Five speaking games for the same class routine. One expression appears on the screen, the class says it, and you press one key. Every game has A1 to B2, the same keys and the same expressions editor.</p>
     <div class="grid">
 
       <a class="card road" href="photographer.html">
@@ -108,9 +110,18 @@ h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px;color:#0f4c81;font-weight:900;l
         </span>
       </a>
 
+      <a class="card speedway" href="speedway.html">
+        <span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.1 14.6l1.5-3.5c.3-.7 1-1.1 1.7-1.1h7.4c.6 0 1.2.3 1.5.8l2.3 3.3 2.4.7c.6.2 1 .7 1 1.3v1.6H3.1z"/><circle cx="7.2" cy="17.6" r="1.8"/><circle cx="17" cy="17.6" r="1.8"/><path d="M9 17.6h6"/><path d="M5.2 11.2h9.6"/><path d="M13.6 11.2l1.9 2.6"/></svg></span>
+        <span class="body">
+          <span class="name">The Speedway</span>
+          <span class="line">Award 1, 2 or 3 points and your car bursts forward that many segments. No points and it stalls. First over the finish line wins.</span>
+          <span class="foot"><span class="lv">A1 – B2</span><span class="go">Open →</span></span>
+        </span>
+      </a>
+
     </div>
     <p class="earlier"><a href="auction.html">Earlier games</a></p>
-    <p class="hint"><b>Enter</b> right · <b>X</b> wrong · <b>M</b> sound — in every game.</p>
+    <p class="hint"><b>Enter</b> right · <b>X</b> wrong · <b>M</b> sound — in the first four games · <b>1</b> <b>2</b> <b>3</b> award points and <b>0</b> passes in The Speedway.</p>
   </main>
 </div>
 </body>
